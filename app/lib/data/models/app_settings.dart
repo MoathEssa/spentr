@@ -10,6 +10,8 @@ class AppSettings {
     this.notificationsEnabled = true,
     this.appLockEnabled = false,
     this.lastSyncAt,
+    this.rateUpdatedAt = 0,
+    this.rateSynced = true,
   });
 
   final double hourlyRate;
@@ -26,6 +28,13 @@ class AppSettings {
   /// Shown in Settings as "Synced just now"; null before the first sync.
   final DateTime? lastSyncAt;
 
+  /// When the rate or currency last changed on this phone (UTC epoch ms;
+  /// 0 = never). Across devices the newer change wins.
+  final int rateUpdatedAt;
+
+  /// False until the server has the current rate and currency.
+  final bool rateSynced;
+
   /// False for a new account, which is sent to Rate setup after sign-up.
   bool get hasRate => hourlyRate > 0;
 
@@ -36,6 +45,8 @@ class AppSettings {
     bool? notificationsEnabled,
     bool? appLockEnabled,
     DateTime? lastSyncAt,
+    int? rateUpdatedAt,
+    bool? rateSynced,
   }) {
     return AppSettings(
       hourlyRate: hourlyRate ?? this.hourlyRate,
@@ -44,6 +55,8 @@ class AppSettings {
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       appLockEnabled: appLockEnabled ?? this.appLockEnabled,
       lastSyncAt: lastSyncAt ?? this.lastSyncAt,
+      rateUpdatedAt: rateUpdatedAt ?? this.rateUpdatedAt,
+      rateSynced: rateSynced ?? this.rateSynced,
     );
   }
 }

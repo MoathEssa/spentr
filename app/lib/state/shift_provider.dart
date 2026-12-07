@@ -22,6 +22,10 @@ class ShiftProvider extends ChangeNotifier {
   /// the database" apart from a failed save or delete.
   bool get hasLoadError => _loadFailed;
 
+  /// Called after every successful local save or delete, so the sync layer
+  /// can push the change. Set by [SyncProvider].
+  VoidCallback? onLocalChange;
+
   Shift? findById(int id) {
     for (final shift in _shifts) {
       if (shift.id == id) return shift;
@@ -31,6 +35,28 @@ class ShiftProvider extends ChangeNotifier {
 
   void _emit() {
     if (!_disposed) notifyListeners();
+  }
+
+  /// Loads the shifts of the account that just signed in.
+  Future<void> useAccount(String userId) async {
+    try {
+      await _repository.useAccount(userId);
+    } catch (_) {
+      _loadFailed = true;
+      _errorMessage = 'Could not open saved shifts. Please retry.';
+      _emit();
+      return;
+    }
+    await load();
+  }
+
+  /// Empties the list after sign-out. The rows stay on the phone.
+  void clearAccount() {
+    _repository.clearAccount();
+    _shifts = [];
+    _errorMessage = null;
+    _loadFailed = false;
+    _emit();
   }
 
   Future<void> load() async {
@@ -69,6 +95,7 @@ class ShiftProvider extends ChangeNotifier {
       }
       _shifts = [..._shifts.where((s) => s.id != saved.id), saved]
         ..sort((a, b) => b.start.compareTo(a.start));
+      onLocalChange?.call();
       return saved;
     } on ArgumentError catch (error) {
       _errorMessage = error.message.toString();
@@ -91,6 +118,7 @@ class ShiftProvider extends ChangeNotifier {
     try {
       await _repository.softDelete(id);
       _shifts = _shifts.where((s) => s.id != id).toList();
+      onLocalChange?.call();
       return true;
     } catch (_) {
       _errorMessage = 'Could not delete this shift. Please retry.';

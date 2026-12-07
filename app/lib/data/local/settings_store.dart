@@ -16,6 +16,8 @@ class SharedPreferencesSettingsStore implements SettingsStore {
   static const notificationsKey = 'settings.notifications_enabled';
   static const appLockKey = 'settings.app_lock_enabled';
   static const lastSyncKey = 'settings.last_sync_at';
+  static const rateUpdatedKey = 'settings.rate_updated_at';
+  static const rateSyncedKey = 'settings.rate_synced';
 
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
 
@@ -34,6 +36,8 @@ class SharedPreferencesSettingsStore implements SettingsStore {
       lastSyncAt: syncMillis == null
           ? null
           : DateTime.fromMillisecondsSinceEpoch(syncMillis, isUtc: true),
+      rateUpdatedAt: prefs.getInt(rateUpdatedKey) ?? 0,
+      rateSynced: prefs.getBool(rateSyncedKey) ?? true,
     );
   }
 
@@ -45,6 +49,8 @@ class SharedPreferencesSettingsStore implements SettingsStore {
     await prefs.setString(themeKey, _themeName(settings.themeMode));
     await prefs.setBool(notificationsKey, settings.notificationsEnabled);
     await prefs.setBool(appLockKey, settings.appLockEnabled);
+    await prefs.setInt(rateUpdatedKey, settings.rateUpdatedAt);
+    await prefs.setBool(rateSyncedKey, settings.rateSynced);
     if (settings.lastSyncAt == null) {
       await prefs.remove(lastSyncKey);
     } else {

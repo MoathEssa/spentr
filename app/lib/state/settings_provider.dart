@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/money.dart';
 import '../data/local/settings_store.dart';
 import '../data/models/app_settings.dart';
+import '../data/remote/spentr_api.dart';
 
 /// Owns the saved hourly rate, currency, and the other [AppSettings] fields.
 ///
@@ -19,6 +20,10 @@ class SettingsProvider extends ChangeNotifier {
   bool _disposed = false;
   String? _errorMessage;
   Future<void> _tail = Future<void>.value();
+
+  /// Called after the user changes the rate or currency, so the sync layer
+  /// can push it. Set by [SyncProvider].
+  VoidCallback? onLocalChange;
 
   AppSettings get settings => _settings;
   double get hourlyRate => _settings.hourlyRate;
@@ -91,9 +96,12 @@ class SettingsProvider extends ChangeNotifier {
       final next = _settings.copyWith(
         hourlyRate: hourlyRate,
         currencyCode: currencyCode,
+        rateUpdatedAt: DateTime.now().toUtc().millisecondsSinceEpoch,
+        rateSynced: false,
       );
       await _store.save(next);
       _settings = next;
+      onLocalChange?.call();
       return true;
     } catch (_) {
       _errorMessage = 'Could not save your settings. Please retry.';
@@ -102,6 +110,60 @@ class SettingsProvider extends ChangeNotifier {
       _saving = false;
       _emit();
     }
+  }
+
+  /// Adopts the rate and currency stored on the server (a newer change
+  /// from another device, or this account's rate after signing in).
+  Future<void> applyRemoteRate(RemoteSettings remote) => _enqueue(() async {
+        if (!remote.hourlyRate.isFinite || remote.hourlyRate <= 0) return;
+        await _persist(_settings.copyWith(
+          hourlyRate: remote.hourlyRate,
+          currencyCode: isSupportedCurrency(remote.currencyCode)
+              ? remote.currencyCode
+              : _settings.currencyCode,
+          rateUpdatedAt: remote.updatedAt,
+          rateSynced: true,
+        ));
+      });
+
+  /// The server confirmed the rate saved at [updatedAt]. A newer local
+  /// change made in the meantime stays pending.
+  Future<void> markRateSynced(int updatedAt) => _enqueue(() async {
+        if (_settings.rateUpdatedAt != updatedAt) return;
+        await _persist(_settings.copyWith(rateSynced: true));
+      });
+
+  /// Marks the rate as needing a push, e.g. a rate set before sign-in that
+  /// the account does not have yet.
+  Future<void> markRatePending() => _enqueue(() async {
+        if (!_settings.hasRate) return;
+        await _persist(_settings.copyWith(
+          rateSynced: false,
+          rateUpdatedAt: _settings.rateUpdatedAt > 0
+              ? _settings.rateUpdatedAt
+              : DateTime.now().toUtc().millisecondsSinceEpoch,
+        ));
+      });
+
+  Future<void> recordSync(DateTime at) =>
+      _enqueue(() => _persist(_settings.copyWith(lastSyncAt: at.toUtc())));
+
+  /// After sign-out: the next account must not inherit this rate.
+  Future<void> clearAccountSettings() => _enqueue(() => _persist(AppSettings(
+        themeMode: _settings.themeMode,
+        notificationsEnabled: _settings.notificationsEnabled,
+        appLockEnabled: _settings.appLockEnabled,
+      )));
+
+  Future<void> _persist(AppSettings next) async {
+    try {
+      await _store.save(next);
+    } catch (_) {
+      // Keep the new values for this session even if the phone could not
+      // store them; the next sync or edit will try again.
+    }
+    _settings = next;
+    _emit();
   }
 
   @override
