@@ -41,17 +41,13 @@ migrations). Check it at <http://localhost:5080/api/health>, which returns `{"st
 
 ## 3. Connect the app
 
-The app calls `http://127.0.0.1:5080` by default.
+The app uses the hosted API on Azure by default. To use your local API, forward the port and pass its
+address:
 
-- **Phone over USB, or an emulator:** forward the port, then run the app.
-
-  ```bash
-  adb reverse tcp:5080 tcp:5080
-  cd app && flutter run
-  ```
-
-- **Any other address**, for example a hosted API:
-  `flutter run --dart-define=SPENTR_API_URL=https://your-api.example.com`
+```bash
+adb reverse tcp:5080 tcp:5080
+cd app && flutter run --dart-define=SPENTR_API_URL=http://127.0.0.1:5080
+```
 
 Android allows plain HTTP only for `127.0.0.1`, `localhost` and `10.0.2.2`; any other address must
 use HTTPS.
@@ -64,6 +60,35 @@ dotnet test
 ```
 
 The 13 integration tests start the real API in memory against SQLite, so they need no SQL Server.
+
+## Hosted on Azure
+
+The submitted app uses **https://spentr-api-e982fd.azurewebsites.net**, deployed in the group's
+*Azure for Students* subscription (Central India), all on free tiers:
+
+| Resource | Tier | Notes |
+|---|---|---|
+| Resource group `rg-spentr` | — | Holds everything below |
+| App Service plan `plan-spentr` | Linux **F1 Free** | Sleeps when idle; the first request after a pause is slow |
+| Web App `spentr-api-e982fd` | .NET 10 | HTTPS only; system-assigned managed identity |
+| Azure SQL server `sql-spentr-e982fd` | — | Microsoft Entra authentication only (no SQL passwords); the Web App's managed identity is its administrator |
+| Azure SQL database `Spentr` | Serverless, **free offer** | Auto-pauses when idle and when the monthly free amount is used up, so it never bills |
+
+No secret is stored in the repository or in a connection string:
+
+- The Web App connects to SQL with its managed identity:
+  `Server=tcp:sql-spentr-e982fd.database.windows.net,1433;Database=Spentr;Authentication=Active Directory Managed Identity;Encrypt=True;...`
+- `Jwt__Key` is a random value stored only in the Web App's application settings.
+- The database tables are created by the API's EF Core migrations when it starts.
+
+Deploying a new version:
+
+```bash
+cd backend/Spentr.Api
+dotnet publish -c Release -o publish
+# zip the contents of publish/ into publish.zip, then:
+az webapp deploy -g rg-spentr -n spentr-api-e982fd --src-path publish.zip --type zip
+```
 
 ## Endpoints
 

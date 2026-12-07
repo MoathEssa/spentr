@@ -41,23 +41,29 @@ Project layout:
 
 ## Run it
 
-Requirements: Flutter SDK with Dart 3.6 or newer (developed with Flutter 3.27.3 and 3.47.9), .NET 10 SDK, SQL Server (LocalDB, Express or Docker), and an Android device or emulator.
+The Web API is hosted on Azure at **https://spentr-api-e982fd.azurewebsites.net** (health check: [`/api/health`](https://spentr-api-e982fd.azurewebsites.net/api/health)), and the app uses it by default, so nothing else needs to be installed or configured.
 
-**1. Start the API** (details and configuration in [backend/README.md](backend/README.md); no secret is committed):
+**Option A — install the APK** (`app-release.apk`, Android 5.0+), open Spentr and create an account.
+
+**Option B — run from source.** Requirements: Flutter SDK with Dart 3.6 or newer (developed with Flutter 3.27.3 and 3.47.9) and an Android device or emulator.
+
+```bash
+cd app
+flutter pub get
+flutter run                       # uses the hosted API
+flutter build apk --release       # build/app/outputs/flutter-apk/app-release.apk
+```
+
+The hosted API runs on Azure's free tier, which sleeps when idle: the first request after a quiet period can take 20–40 seconds while it wakes up (the app waits up to 45 seconds). Open the health-check link once before a demo.
+
+**Option C — run your own API locally** (needs .NET 10 SDK and SQL Server; full guide in [backend/README.md](backend/README.md)):
 
 ```bash
 cd backend/Spentr.Api
 dotnet user-secrets set "Jwt:Key" "<any random text of at least 32 characters>"
 dotnet run --launch-profile http        # http://localhost:5080/api/health -> {"status":"ok"}
-```
-
-**2. Run the app** on a USB phone or an emulator:
-
-```bash
-adb reverse tcp:5080 tcp:5080           # the app calls http://127.0.0.1:5080
-cd app
-flutter pub get
-flutter run                             # or --dart-define=SPENTR_API_URL=https://... for a hosted API
+adb reverse tcp:5080 tcp:5080
+cd ../../app && flutter run --dart-define=SPENTR_API_URL=http://127.0.0.1:5080
 ```
 
 No sample data is needed. On first launch:
