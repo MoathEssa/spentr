@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Spentr.Api.Tests/Spentr.Api.Tests.csproj" />
+  <Project Path="Spentr.Api/Spentr.Api.csproj" />
+</Solution>
