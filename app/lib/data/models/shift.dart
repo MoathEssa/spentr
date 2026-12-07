@@ -89,8 +89,41 @@ class Shift {
         isDeleted: map['is_deleted'] == 1,
       );
 
+  /// The JSON body for `PUT /api/shifts/{serverId}`.
+  Map<String, Object?> toApi() => {
+        'id': serverId,
+        'start': start.toUtc().millisecondsSinceEpoch,
+        'end': end.toUtc().millisecondsSinceEpoch,
+        'durationMs': durationMs,
+        'note': note,
+        'tags': tags,
+        'links': links,
+        'updatedAt': updatedAt.toUtc().millisecondsSinceEpoch,
+        'isDeleted': isDeleted,
+      };
+
+  /// A shift as the server returned it: synced, with no local row id yet.
+  factory Shift.fromApi(Map<String, Object?> json) {
+    DateTime time(String key) =>
+        DateTime.fromMillisecondsSinceEpoch((json[key] as num).toInt(),
+            isUtc: true);
+    return Shift(
+      serverId: json['id'] as String,
+      start: time('start'),
+      end: time('end'),
+      durationMs: (json['durationMs'] as num).toInt(),
+      note: json['note'] as String? ?? '',
+      tags: List<String>.from(json['tags'] as List? ?? const []),
+      links: List<String>.from(json['links'] as List? ?? const []),
+      updatedAt: time('updatedAt'),
+      isSynced: true,
+      isDeleted: json['isDeleted'] as bool? ?? false,
+    );
+  }
+
   Shift copyWith(
           {int? id,
+          String? serverId,
           DateTime? start,
           DateTime? end,
           int? durationMs,
@@ -102,7 +135,7 @@ class Shift {
           bool? isDeleted}) =>
       Shift(
         id: id ?? this.id,
-        serverId: serverId,
+        serverId: serverId ?? this.serverId,
         start: start ?? this.start,
         end: end ?? this.end,
         durationMs: durationMs ?? this.durationMs,
