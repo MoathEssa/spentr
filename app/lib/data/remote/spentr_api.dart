@@ -3,13 +3,14 @@ import '../models/user.dart';
 
 /// Where the app finds the Spentr Web API.
 ///
-/// Set it at build time: `flutter run --dart-define=SPENTR_API_URL=https://...`.
-/// The default works with the local API and `adb reverse tcp:5080 tcp:5080`
-/// (USB phone or emulator), as described in the README.
+/// The default is the hosted API on Azure App Service (free tier), so the app
+/// works with no local server. To use a local API instead, run it and start
+/// the app with `--dart-define=SPENTR_API_URL=http://127.0.0.1:5080` after
+/// `adb reverse tcp:5080 tcp:5080` (see backend/README.md).
 abstract final class ApiConfig {
   static const baseUrl = String.fromEnvironment(
     'SPENTR_API_URL',
-    defaultValue: 'http://127.0.0.1:5080',
+    defaultValue: 'https://spentr-api-e982fd.azurewebsites.net',
   );
 }
 
