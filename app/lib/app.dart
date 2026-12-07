@@ -164,6 +164,11 @@ class _ThemedSpentrAppState extends State<_ThemedSpentrApp> {
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
       initialRoute: widget.initialRoute,
+      // Start with exactly one screen. By default a start route such as
+      // "/home" also puts "/" (Sign in) underneath it, so Back would leave
+      // Home for Sign in while the user is still signed in.
+      onGenerateInitialRoutes: (name) =>
+          [AppRoutes.onGenerateRoute(RouteSettings(name: name))!],
       onGenerateRoute: AppRoutes.onGenerateRoute,
     );
   }

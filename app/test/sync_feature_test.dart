@@ -192,6 +192,22 @@ void main() {
   });
 
   group('sign-in and sync screens', () {
+    testWidgets(
+        'a saved session opens Home directly, with no way back to Sign in',
+        (tester) async {
+      final api = FakeSpentrApi();
+      final tokens = MemoryTokenStore()
+        ..session = await api.login('moath@example.com', 'password123');
+      // As in main(): the session is restored before the first frame.
+      final auth = AuthProvider(api: api, tokens: tokens);
+      await auth.restore();
+      await tester.pumpWidget(testApp(api: api, authProvider: auth));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Your time, valued.'), findsOneWidget);
+      expect(find.byTooltip('Back'), findsNothing);
+      expect(find.text('Welcome to Spentr'), findsNothing);
+    });
     testWidgets('a wrong password shows a clear error and stays on Sign in',
         (tester) async {
       final api = FakeSpentrApi(autoRegister: false);

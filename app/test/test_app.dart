@@ -4,6 +4,7 @@ import 'package:spentr/data/local/sync_cursor_store.dart';
 import 'package:spentr/data/remote/spentr_api.dart';
 import 'package:spentr/data/remote/token_store.dart';
 import 'package:spentr/data/repositories/shift_repository.dart';
+import 'package:spentr/state/auth_provider.dart';
 
 import 'fake_shift_repository.dart';
 import 'fake_spentr_api.dart';
@@ -40,12 +41,14 @@ SpentrApp testApp({
   SettingsStore? settingsStore,
   SpentrApi? api,
   TokenStore? tokenStore,
+  AuthProvider? authProvider,
 }) =>
     SpentrApp(
       shiftRepository: shiftRepository ?? FakeShiftRepository(),
       settingsStore: settingsStore ?? MemorySettingsStore(),
       api: api ?? FakeSpentrApi(),
       tokenStore: tokenStore ?? MemoryTokenStore(),
+      authProvider: authProvider,
       cursorStore: MemoryCursorStore(),
       connectivity: const Stream.empty(),
     );

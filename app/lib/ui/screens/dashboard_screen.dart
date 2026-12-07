@@ -445,7 +445,11 @@ class _LoadErrorCard extends StatelessWidget {
       child: ListTile(
         leading: Icon(Icons.error_outline, color: scheme.onErrorContainer),
         title: Text(message, style: TextStyle(color: scheme.onErrorContainer)),
-        trailing: TextButton(onPressed: onRetry, child: const Text('Retry')),
+        trailing: TextButton(
+          style: TextButton.styleFrom(foregroundColor: scheme.onErrorContainer),
+          onPressed: onRetry,
+          child: const Text('Retry'),
+        ),
       ),
     );
   }
@@ -463,29 +467,26 @@ class _SyncBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final offline = sync.status == SyncStatus.offline;
+    final background =
+        offline ? scheme.secondaryContainer : scheme.errorContainer;
+    final foreground =
+        offline ? scheme.onSecondaryContainer : scheme.onErrorContainer;
     return Card(
       key: const Key('sync-banner'),
-      color: offline ? scheme.secondaryContainer : scheme.errorContainer,
+      color: background,
       child: ListTile(
-        leading: Icon(syncIcon(sync.status),
-            color: offline
-                ? scheme.onSecondaryContainer
-                : scheme.onErrorContainer),
-        title: Text(syncSummary(sync),
-            style: TextStyle(
-                color: offline
-                    ? scheme.onSecondaryContainer
-                    : scheme.onErrorContainer)),
+        leading: Icon(syncIcon(sync.status), color: foreground),
+        title: Text(syncSummary(sync), style: TextStyle(color: foreground)),
         subtitle: Text(
             offline
                 ? 'Your shifts are saved on this phone and sync when you are back online.'
                 : (sync.errorMessage ?? 'Please try again.'),
-            style: TextStyle(
-                color: offline
-                    ? scheme.onSecondaryContainer
-                    : scheme.onErrorContainer)),
-        trailing:
-            TextButton(onPressed: sync.syncNow, child: const Text('Retry')),
+            style: TextStyle(color: foreground)),
+        trailing: TextButton(
+          style: TextButton.styleFrom(foregroundColor: foreground),
+          onPressed: sync.syncNow,
+          child: const Text('Retry'),
+        ),
       ),
     );
   }
