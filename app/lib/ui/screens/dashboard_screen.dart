@@ -9,10 +9,13 @@ import '../../core/routes.dart';
 import '../../core/shift_formatters.dart';
 import '../../core/shift_query.dart';
 import '../../data/models/shift.dart';
+import '../../data/models/sync_status.dart';
 import '../../state/settings_provider.dart';
 import '../../state/shift_provider.dart';
+import '../../state/sync_provider.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/shift_tile.dart';
+import '../widgets/sync_status_text.dart';
 import 'day_details_sheet.dart';
 
 /// Home tab (E4): period totals in hours and money, Start shift, the month
@@ -49,6 +52,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     final store = context.watch<ShiftProvider>();
     final settings = context.watch<SettingsProvider>();
+    final sync = context.watch<SyncProvider>();
     final now = _now();
     final shifts = store.shifts;
     final firstLoad = store.isLoading && shifts.isEmpty;
@@ -56,11 +60,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Your time, valued.')),
       body: RefreshIndicator(
-        onRefresh: store.load,
+        onRefresh: () async {
+          await sync.syncNow();
+          await store.load();
+        },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
+            if (sync.status == SyncStatus.offline ||
+                sync.status == SyncStatus.failed)
+              _SyncBanner(sync: sync),
             if (store.hasLoadError)
               _LoadErrorCard(
                 message: store.errorMessage ?? 'Could not load saved shifts.',
@@ -436,6 +446,46 @@ class _LoadErrorCard extends StatelessWidget {
         leading: Icon(Icons.error_outline, color: scheme.onErrorContainer),
         title: Text(message, style: TextStyle(color: scheme.onErrorContainer)),
         trailing: TextButton(onPressed: onRetry, child: const Text('Retry')),
+      ),
+    );
+  }
+}
+
+/// "Offline · 2 changes waiting · Retry" or "Sync could not finish · Retry".
+/// Shifts are already saved on the phone, so this is information, not an
+/// error that blocks the user.
+class _SyncBanner extends StatelessWidget {
+  const _SyncBanner({required this.sync});
+
+  final SyncProvider sync;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final offline = sync.status == SyncStatus.offline;
+    return Card(
+      key: const Key('sync-banner'),
+      color: offline ? scheme.secondaryContainer : scheme.errorContainer,
+      child: ListTile(
+        leading: Icon(syncIcon(sync.status),
+            color: offline
+                ? scheme.onSecondaryContainer
+                : scheme.onErrorContainer),
+        title: Text(syncSummary(sync),
+            style: TextStyle(
+                color: offline
+                    ? scheme.onSecondaryContainer
+                    : scheme.onErrorContainer)),
+        subtitle: Text(
+            offline
+                ? 'Your shifts are saved on this phone and sync when you are back online.'
+                : (sync.errorMessage ?? 'Please try again.'),
+            style: TextStyle(
+                color: offline
+                    ? scheme.onSecondaryContainer
+                    : scheme.onErrorContainer)),
+        trailing:
+            TextButton(onPressed: sync.syncNow, child: const Text('Retry')),
       ),
     );
   }

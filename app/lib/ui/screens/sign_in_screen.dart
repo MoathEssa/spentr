@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/routes.dart';
+import '../../state/auth_provider.dart';
+import '../../state/sync_provider.dart';
 
 /// Sign in and Sign up share one screen; [_isSignUp] switches between them.
 ///
-/// The form validates the email and password locally. The ASP.NET Core
-/// account API (E6) is Phase 4 work, so a valid form continues to the app
-/// without a server check; shifts stay on this phone until then.
+/// The form is checked on the phone first, then sent to the Spentr Web API
+/// (E6). After signing in, the account's shifts and rate are synced before
+/// Home opens; offline, the app still opens with what is on the phone.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
 
@@ -28,6 +31,9 @@ class _SignInScreenState extends State<SignInScreen> {
   final _confirm = TextEditingController();
   bool _isSignUp = false;
   bool _showPassword = false;
+
+  /// True while the first sync after signing in runs.
+  bool _loadingAccount = false;
 
   @override
   void dispose() {
@@ -62,6 +68,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   void _toggleMode() {
+    context.read<AuthProvider>().clearError();
     setState(() {
       _isSignUp = !_isSignUp;
       _confirm.clear();
@@ -69,20 +76,37 @@ class _SignInScreenState extends State<SignInScreen> {
     _formKey.currentState?.reset();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!_formKey.currentState!.validate()) return;
-    if (_isSignUp) {
-      Navigator.pushNamed(context, AppRoutes.rateSetup);
-    } else {
-      Navigator.pushReplacementNamed(context, AppRoutes.home);
-    }
+    final auth = context.read<AuthProvider>();
+    final sync = context.read<SyncProvider>();
+    final navigator = Navigator.of(context);
+    final signedIn = _isSignUp
+        ? await auth.register(_email.text, _password.text)
+        : await auth.signIn(_email.text, _password.text);
+    if (!signedIn || !mounted) return;
+
+    setState(() => _loadingAccount = true);
+    await sync.startSession();
+    await sync.syncNow(); // Offline is fine: the app opens with local data.
+    if (!mounted) return;
+    setState(() => _loadingAccount = false);
+    // A new account sets its rate first; a returning user goes to Home,
+    // which asks for a rate if the account has none yet.
+    navigator.pushNamedAndRemoveUntil(
+        _isSignUp ? AppRoutes.rateSetup : AppRoutes.home, (_) => false);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final auth = context.watch<AuthProvider>();
+    final busy = auth.isBusy || _loadingAccount;
+    final busyLabel = _loadingAccount
+        ? 'Loading your shifts…'
+        : (_isSignUp ? 'Creating account…' : 'Signing in…');
     return Scaffold(
       appBar: AppBar(
           title: Text(_isSignUp ? 'Create your account' : 'Welcome to Spentr')),
@@ -103,6 +127,7 @@ class _SignInScreenState extends State<SignInScreen> {
               TextFormField(
                 key: SignInScreen.emailFieldKey,
                 controller: _email,
+                enabled: !busy,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
@@ -117,6 +142,7 @@ class _SignInScreenState extends State<SignInScreen> {
               TextFormField(
                 key: SignInScreen.passwordFieldKey,
                 controller: _password,
+                enabled: !busy,
                 obscureText: !_showPassword,
                 textInputAction:
                     _isSignUp ? TextInputAction.next : TextInputAction.done,
@@ -144,6 +170,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 TextFormField(
                   key: SignInScreen.confirmFieldKey,
                   controller: _confirm,
+                  enabled: !busy,
                   obscureText: !_showPassword,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
@@ -155,36 +182,72 @@ class _SignInScreenState extends State<SignInScreen> {
                   validator: _validateConfirm,
                 ),
               ],
+              if (auth.errorMessage != null) ...[
+                const SizedBox(height: 16),
+                _ErrorBanner(message: auth.errorMessage!),
+              ],
               const SizedBox(height: 24),
               FilledButton.icon(
-                onPressed: _submit,
-                icon: Icon(_isSignUp ? Icons.person_add_alt_1 : Icons.login),
-                label: Text(_isSignUp ? 'Create account' : 'Sign in'),
+                onPressed: busy ? null : _submit,
+                icon: busy
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : Icon(_isSignUp ? Icons.person_add_alt_1 : Icons.login),
+                label: Text(busy
+                    ? busyLabel
+                    : (_isSignUp ? 'Create account' : 'Sign in')),
               ),
               const SizedBox(height: 8),
               TextButton(
-                onPressed: _toggleMode,
+                onPressed: busy ? null : _toggleMode,
                 child: Text(_isSignUp
                     ? 'Already registered? Sign in'
                     : 'New to Spentr? Create an account'),
               ),
               const SizedBox(height: 16),
-              Card(
-                color: scheme.secondaryContainer,
-                child: ListTile(
-                  leading: Icon(Icons.phone_android,
-                      color: scheme.onSecondaryContainer),
-                  title: Text(
-                    'Cloud accounts are coming soon. For now your shifts are '
-                    'saved on this phone.',
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: scheme.onSecondaryContainer),
-                  ),
-                ),
+              Text(
+                'Your shifts are saved on this phone first and synced to your '
+                'account, so they are safe if you change phones.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A form-level error from the server (wrong password, offline, …).
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        key: const Key('sign-in-error'),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(children: [
+          Icon(Icons.error_outline, color: scheme.onErrorContainer),
+          const SizedBox(width: 12),
+          Expanded(
+            child:
+                Text(message, style: TextStyle(color: scheme.onErrorContainer)),
+          ),
+        ]),
       ),
     );
   }

@@ -60,8 +60,11 @@ class ShiftDetailScreen extends StatelessWidget {
                       shift.links.isEmpty
                           ? 'No reference links'
                           : shift.links.join('\n')),
-                  _item('Storage',
-                      'Saved on this device; cloud sync is not connected yet.'),
+                  _item(
+                      'Storage',
+                      shift.isSynced
+                          ? 'Saved on this phone and synced to your account.'
+                          : 'Saved on this phone; waiting to sync to your account.'),
                   if (store.errorMessage != null)
                     Text(store.errorMessage!,
                         style: TextStyle(

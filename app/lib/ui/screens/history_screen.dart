@@ -9,6 +9,7 @@ import '../../core/shift_query.dart';
 import '../../data/models/shift.dart';
 import '../../state/settings_provider.dart';
 import '../../state/shift_provider.dart';
+import '../../state/sync_provider.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/shift_tile.dart';
 import 'filter_sheet.dart';
@@ -181,7 +182,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
 
     return RefreshIndicator(
-      onRefresh: store.load,
+      onRefresh: () async {
+        await context.read<SyncProvider>().syncNow();
+        await store.load();
+      },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
