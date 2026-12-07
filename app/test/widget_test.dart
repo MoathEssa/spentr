@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:spentr/app.dart';
 import 'package:spentr/core/theme/app_colors.dart';
 import 'package:spentr/data/models/app_settings.dart';
 import 'package:spentr/ui/screens/sign_in_screen.dart';
 import 'fake_shift_repository.dart';
 import 'memory_settings_store.dart';
 import 'sign_in_helpers.dart';
+import 'test_app.dart';
 
 void main() {
   testWidgets('starts on Sign in and reaches every tab', (tester) async {
-    await tester.pumpWidget(SpentrApp(
+    await tester.pumpWidget(testApp(
       shiftRepository: FakeShiftRepository(),
       settingsStore: MemorySettingsStore(),
     ));
@@ -34,7 +34,7 @@ void main() {
 
   testWidgets('Start shift opens the timer and Cancel returns home',
       (tester) async {
-    await tester.pumpWidget(SpentrApp(
+    await tester.pumpWidget(testApp(
       shiftRepository: FakeShiftRepository(),
       settingsStore: MemorySettingsStore(),
     ));
@@ -57,7 +57,7 @@ void main() {
   });
 
   testWidgets('a saved dark theme is applied at startup', (tester) async {
-    await tester.pumpWidget(SpentrApp(
+    await tester.pumpWidget(testApp(
       shiftRepository: FakeShiftRepository(),
       settingsStore: MemorySettingsStore(
         const AppSettings(themeMode: ThemeMode.dark),
@@ -71,7 +71,7 @@ void main() {
 
   testWidgets('sign in and sign up reject missing or invalid input',
       (tester) async {
-    await tester.pumpWidget(SpentrApp(
+    await tester.pumpWidget(testApp(
       shiftRepository: FakeShiftRepository(),
       settingsStore: MemorySettingsStore(),
     ));
@@ -109,7 +109,7 @@ void main() {
   testWidgets('Finish shift saves the timed shift and opens its details',
       (tester) async {
     final repo = FakeShiftRepository();
-    await tester.pumpWidget(SpentrApp(
+    await tester.pumpWidget(testApp(
       shiftRepository: repo,
       settingsStore: MemorySettingsStore(),
     ));

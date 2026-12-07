@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spentr/app.dart';
 import 'package:spentr/core/dashboard_summary.dart';
 import 'package:spentr/core/shift_query.dart';
 import 'package:spentr/data/models/app_settings.dart';
@@ -9,6 +8,7 @@ import 'package:spentr/data/models/shift.dart';
 import 'fake_shift_repository.dart';
 import 'memory_settings_store.dart';
 import 'sign_in_helpers.dart';
+import 'test_app.dart';
 
 /// A shift that starts at [start] (local time) and is worked for [worked].
 Shift shiftAt(
@@ -172,7 +172,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(SpentrApp(
+      await tester.pumpWidget(testApp(
         shiftRepository: repo,
         settingsStore: MemorySettingsStore(
             AppSettings(hourlyRate: rate, currencyCode: 'SAR')),

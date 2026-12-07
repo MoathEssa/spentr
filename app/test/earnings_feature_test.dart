@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:spentr/app.dart';
 import 'package:spentr/core/money.dart';
 import 'package:spentr/core/period_earnings.dart';
 import 'package:spentr/data/local/settings_store.dart';
@@ -17,6 +16,7 @@ import 'package:spentr/ui/widgets/hourly_rate_form.dart';
 import 'fake_shift_repository.dart';
 import 'memory_settings_store.dart';
 import 'sign_in_helpers.dart';
+import 'test_app.dart';
 
 Shift workedShift({
   required DateTime start,
@@ -367,9 +367,9 @@ void main() {
   });
 
   group('rate screens', () {
-    testWidgets('back returns to create account and an empty rate is rejected',
+    testWidgets('a new account opens Rate setup and an empty rate is rejected',
         (tester) async {
-      await tester.pumpWidget(SpentrApp(
+      await tester.pumpWidget(testApp(
         shiftRepository: FakeShiftRepository(),
         settingsStore: MemorySettingsStore(),
       ));
@@ -380,13 +380,9 @@ void main() {
       await tester.tap(find.text('Create account'));
       await tester.pumpAndSettle();
       expect(find.text('Set your hourly rate'), findsOneWidget);
+      // The account now exists, so there is no way back to the sign-up form.
+      expect(find.byTooltip('Back'), findsNothing);
 
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-      expect(find.text('Create your account'), findsOneWidget);
-
-      await tester.tap(find.text('Create account'));
-      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Start using Spentr'));
       await tester.tap(find.text('Start using Spentr'));
       await tester.pumpAndSettle();
@@ -402,7 +398,7 @@ void main() {
     });
 
     testWidgets('setup saves the rate and settings edits it', (tester) async {
-      await tester.pumpWidget(SpentrApp(
+      await tester.pumpWidget(testApp(
         shiftRepository: FakeShiftRepository(),
         settingsStore: MemorySettingsStore(),
       ));
@@ -475,7 +471,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(SpentrApp(
+      await tester.pumpWidget(testApp(
         shiftRepository: repo,
         settingsStore: MemorySettingsStore(
           const AppSettings(hourlyRate: 10, currencyCode: 'SAR'),
@@ -524,7 +520,10 @@ void main() {
       await tester.ensureVisible(find.text('Save settings'));
       await tester.tap(find.text('Save settings'));
       await tester.pumpAndSettle();
-      expect(repo.records.single.toMap(), before);
+      // Changing the rate never rewrites a stored shift (only the sync flag
+      // changed, because the shift was uploaded after sign-in).
+      expect(repo.records.single.toMap()..remove('is_synced'),
+          before..remove('is_synced'));
 
       await tester.tap(find.widgetWithText(NavigationDestination, 'Home'));
       await tester.pumpAndSettle();
@@ -563,7 +562,7 @@ void main() {
         worked: const Duration(hours: 1),
         note: 'Unpriced',
       ));
-      await tester.pumpWidget(SpentrApp(
+      await tester.pumpWidget(testApp(
         shiftRepository: repo,
         settingsStore: MemorySettingsStore(),
       ));
