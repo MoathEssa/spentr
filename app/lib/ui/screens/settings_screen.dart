@@ -99,14 +99,14 @@ class SettingsScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.ios_share),
             title: const Text('Export & import (O2)'),
-            subtitle: const Text('Optional'),
+            subtitle: const Text('Not completed · optional O2'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.pushNamed(context, AppRoutes.export),
           ),
           ListTile(
             leading: const Icon(Icons.fingerprint),
             title: const Text('App lock (O2)'),
-            subtitle: const Text('Optional'),
+            subtitle: const Text('Not completed · optional O2'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.pushNamed(context, AppRoutes.lock),
           ),

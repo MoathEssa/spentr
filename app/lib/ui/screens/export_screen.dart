@@ -1,33 +1,21 @@
 import 'package:flutter/material.dart';
-
 import '../../core/routes.dart';
-import '../widgets/placeholder_view.dart';
+import '../widgets/optional_feature_screen.dart';
 
-/// Export a period to PDF, CSV or JSON (optional feature O2).
 class ExportScreen extends StatelessWidget {
   const ExportScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Export your hours')),
-      body: PlaceholderView(
-        purpose: 'Optional (O2). Choose a period, client and file format, '
-            'then share the report.',
-        states: const ['Default', 'Report is ready'],
-        actions: [
-          PlaceholderAction(
-            'Create & share report',
-            Icons.ios_share,
-            () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Report is ready (placeholder)')),
-            ),
-            primary: true,
-          ),
-          PlaceholderAction('Import JSON backup', Icons.upload_file,
-              () => Navigator.pushNamed(context, AppRoutes.importReview)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => OptionalFeatureScreen(
+        title: 'Export your hours',
+        feature: 'O2',
+        icon: Icons.ios_share,
+        description:
+            'PDF, CSV and JSON file export are not available in this version. '
+            'No report or backup file will be generated from this screen.',
+        action: OutlinedButton(
+          onPressed: () => Navigator.pushNamed(context, AppRoutes.importReview),
+          child: const Text('View import availability'),
+        ),
+      );
 }

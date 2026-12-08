@@ -1,20 +1,15 @@
 import 'package:flutter/material.dart';
+import '../widgets/optional_feature_screen.dart';
 
-import '../widgets/placeholder_view.dart';
-
-/// Statistics tab (optional feature O1).
 class StatisticsScreen extends StatelessWidget {
   const StatisticsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Your work, in view')),
-      body: const PlaceholderView(
-        purpose: 'Optional (O1). Totals per period, average, longest and '
-            'shortest shift, hours by month and an activity heat map.',
-        states: ['Loaded', 'Not enough data'],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const OptionalFeatureScreen(
+        title: 'Your work, in view',
+        feature: 'O1',
+        icon: Icons.bar_chart_outlined,
+        description: 'Advanced statistics and charts are not available in this '
+            'version. You can view recorded hours and earnings on Home and in History.',
+      );
 }
