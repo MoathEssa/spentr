@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -395,7 +396,9 @@ class _MonthCalendar extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 4,
             crossAxisSpacing: 4,
-            childAspectRatio: 0.95,
+            // Cell height grows with system text size instead of being tied to width.
+            mainAxisExtent: math.max(
+                52.0, 52 * MediaQuery.textScalerOf(context).scale(14) / 14),
             children: [
               for (var i = 0; i < leadingBlanks; i++) const SizedBox.shrink(),
               for (var d = 1; d <= daysInMonth; d++)
