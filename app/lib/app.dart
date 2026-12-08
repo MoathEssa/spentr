@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'core/routes.dart';
 import 'core/theme/app_theme.dart';
+import 'data/local/session_store.dart';
 import 'data/local/settings_store.dart';
 import 'data/local/sqlite_shift_repository.dart';
 import 'data/local/sync_cursor_store.dart';
@@ -11,7 +12,9 @@ import 'data/remote/http_spentr_api.dart';
 import 'data/remote/spentr_api.dart';
 import 'data/remote/token_store.dart';
 import 'data/repositories/shift_repository.dart';
+import 'data/services/notification_service.dart';
 import 'state/auth_provider.dart';
+import 'state/session_provider.dart';
 import 'state/settings_provider.dart';
 import 'state/shift_provider.dart';
 import 'state/sync_provider.dart';
@@ -27,6 +30,8 @@ class SpentrApp extends StatefulWidget {
     this.cursorStore,
     this.authProvider,
     this.connectivity,
+    this.sessionStore,
+    this.notifications,
   });
 
   // Tests inject in-memory fakes. The real app uses SQLite,
@@ -46,11 +51,15 @@ class SpentrApp extends StatefulWidget {
   /// `true` whenever the phone has a network connection.
   final Stream<bool>? connectivity;
 
+  /// Where the open shift is kept (E1), and its ongoing notification.
+  final SessionStore? sessionStore;
+  final NotificationService? notifications;
+
   @override
   State<SpentrApp> createState() => _SpentrAppState();
 }
 
-class _SpentrAppState extends State<SpentrApp> {
+class _SpentrAppState extends State<SpentrApp> with WidgetsBindingObserver {
   late final SpentrApi _api = widget.api ?? HttpSpentrApi();
   late final ShiftRepository _repository =
       widget.shiftRepository ?? SqliteShiftRepository();
@@ -71,6 +80,12 @@ class _SpentrAppState extends State<SpentrApp> {
     cursors: widget.cursorStore ?? SharedPreferencesCursorStore(),
     connectivity: widget.connectivity ?? _deviceConnectivity(),
   );
+  late final SessionProvider _session = SessionProvider(
+    store: widget.sessionStore ?? SharedPreferencesSessionStore(),
+    shifts: _shifts,
+    notifications: widget.notifications ?? LocalNotificationService(),
+  );
+  String? _sessionUserId;
 
   /// Initial route, chosen once from the restored session.
   late final String _initialRoute =
@@ -82,6 +97,24 @@ class _SpentrAppState extends State<SpentrApp> {
     if (_auth.isSignedIn) {
       _sync.startSession().then((_) => _sync.syncNow());
     }
+    WidgetsBinding.instance.addObserver(this);
+    _auth.addListener(_followAccount);
+    _sessionUserId = _auth.user?.id;
+    _session.useAccount(_sessionUserId);
+  }
+
+  /// Each account has its own open shift.
+  void _followAccount() {
+    final userId = _auth.user?.id;
+    if (userId == _sessionUserId) return;
+    _sessionUserId = userId;
+    _session.useAccount(userId);
+  }
+
+  /// The notification or the phone's settings may have changed meanwhile.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _session.refresh();
   }
 
   static Stream<bool>? _deviceConnectivity() {
@@ -95,6 +128,9 @@ class _SpentrAppState extends State<SpentrApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _auth.removeListener(_followAccount);
+    _session.dispose();
     _sync.dispose();
     _shifts.dispose();
     if (widget.authProvider == null) _auth.dispose();
@@ -110,6 +146,7 @@ class _SpentrAppState extends State<SpentrApp> {
         ChangeNotifierProvider<AuthProvider>.value(value: _auth),
         ChangeNotifierProvider<ShiftProvider>.value(value: _shifts),
         ChangeNotifierProvider<SyncProvider>.value(value: _sync),
+        ChangeNotifierProvider<SessionProvider>.value(value: _session),
       ],
       child: _ThemedSpentrApp(initialRoute: _initialRoute),
     );
@@ -134,6 +171,24 @@ class _ThemedSpentrAppState extends State<_ThemedSpentrApp> {
   void initState() {
     super.initState();
     _auth.addListener(_onAuthChanged);
+    context
+        .read<SessionProvider>()
+        .listenToNotifications(onOpenTimer: _openTimer);
+  }
+
+  /// Opens the timer from its notification, on top of the current screen.
+  /// Closes an open dialog or sheet first; if the timer is already showing,
+  /// there is nothing more to do.
+  void _openTimer() {
+    final navigator = _navigator.currentState;
+    if (navigator == null) return;
+    var onTimer = false;
+    navigator.popUntil((route) {
+      if (route is PopupRoute) return false;
+      onTimer = route.settings.name == AppRoutes.timer;
+      return true;
+    });
+    if (!onTimer) navigator.pushNamed(AppRoutes.timer);
   }
 
   /// Sign-out (by the user, or because the session expired) returns to the

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +12,7 @@ import '../../core/shift_formatters.dart';
 import '../../core/shift_query.dart';
 import '../../data/models/shift.dart';
 import '../../data/models/sync_status.dart';
+import '../../state/session_provider.dart';
 import '../../state/settings_provider.dart';
 import '../../state/shift_provider.dart';
 import '../../state/sync_provider.dart';
@@ -18,8 +21,8 @@ import '../widgets/shift_tile.dart';
 import '../widgets/sync_status_text.dart';
 import 'day_details_sheet.dart';
 
-/// Home tab (E4): period totals in hours and money, Start shift, the month
-/// calendar with each worked day's earnings, and recent shifts.
+/// Home tab (E4): period totals in hours and money, Start / Resume shift, the
+/// month calendar with each worked day's earnings, and recent shifts.
 ///
 /// Everything is derived from the saved shifts in [ShiftProvider] and the
 /// rate in [SettingsProvider], so saving, editing or deleting a shift, or
@@ -93,11 +96,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 settings: settings,
               ),
               const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () => Navigator.pushNamed(context, AppRoutes.timer),
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('Start shift'),
-              ),
+              const _ShiftButton(),
               const SizedBox(height: 16),
               _MonthCalendar(
                 month: _month,
@@ -135,6 +134,54 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// *Start shift*, or *Resume shift · 01:23:45* while a shift is open. Both
+/// open the timer. The one-second ticker only redraws this button.
+class _ShiftButton extends StatefulWidget {
+  const _ShiftButton();
+
+  @override
+  State<_ShiftButton> createState() => _ShiftButtonState();
+}
+
+class _ShiftButtonState extends State<_ShiftButton> {
+  late final Timer _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      final running = context.read<SessionProvider>().session?.isRunning;
+      if (running ?? false) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker.cancel();
+    super.dispose();
+  }
+
+  void _open(SessionProvider provider) {
+    provider.start(); // Keeps the open shift, if there is one.
+    Navigator.pushNamed(context, AppRoutes.timer);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<SessionProvider>();
+    final session = provider.session;
+    return FilledButton.icon(
+      onPressed: () => _open(provider),
+      icon: Icon(session == null || session.isRunning
+          ? Icons.play_arrow
+          : Icons.pause),
+      label: Text(session == null
+          ? 'Start shift'
+          : 'Resume shift · ${shiftClock(provider.worked)}'),
     );
   }
 }

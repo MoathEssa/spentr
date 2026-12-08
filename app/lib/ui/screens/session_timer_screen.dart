@@ -8,97 +8,61 @@ import '../../core/routes.dart';
 import '../../core/shift_formatters.dart';
 import '../../data/models/active_session.dart';
 import '../../data/models/shift.dart';
+import '../../state/session_provider.dart';
 import '../../state/settings_provider.dart';
 import '../../state/shift_provider.dart';
 import '../widgets/confirm_dialog.dart';
 
-/// Shows the open shift's worked time and live earnings.
+/// Shows and controls the open shift in [SessionProvider]: worked time, live
+/// earnings, client, project and note.
 ///
-/// Elapsed time comes from [ActiveSession] timestamps. The one-second ticker
-/// only redraws the screen. Finish saves the session as a [Shift] through
-/// ShiftProvider. Keeping the running session across restarts and the ongoing
-/// notification belong to SessionProvider, which is Phase 4 work.
+/// The one-second ticker only redraws the screen; the time itself comes from
+/// the session's timestamps. Leaving the screen keeps the shift running.
 class SessionTimerScreen extends StatefulWidget {
-  const SessionTimerScreen({
-    super.key,
-    this.initialSession,
-    this.now,
-    this.enableTicker = true,
-  });
-
-  final ActiveSession? initialSession;
-  final DateTime Function()? now;
-  final bool enableTicker;
+  const SessionTimerScreen({super.key});
 
   @override
   State<SessionTimerScreen> createState() => _SessionTimerScreenState();
 }
 
-class _SessionTimerScreenState extends State<SessionTimerScreen>
-    with WidgetsBindingObserver {
-  late DateTime Function() _now;
-  late ActiveSession _session;
-  Timer? _ticker;
+class _SessionTimerScreenState extends State<SessionTimerScreen> {
+  // The server's limits (ShiftRules.cs). It rejects longer text.
+  static const _maxTagLength = 50;
+  static const _maxNoteLength = 2000;
+
+  final _client = TextEditingController();
+  final _project = TextEditingController();
+  final _note = TextEditingController();
+  late final Timer _ticker;
+
+  /// The last open session, still shown while the screen closes after
+  /// Finish or Cancel.
+  ActiveSession? _shown;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _now = widget.now ?? DateTime.now;
-    final now = _now();
-    _session = widget.initialSession ??
-        ActiveSession(
-          start: now,
-          status: SessionStatus.running,
-          segmentStart: now,
-        );
-    if (widget.enableTicker) {
-      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) setState(() {});
-      });
-    }
+    _ticker = Timer.periodic(
+        const Duration(seconds: 1), (_) => mounted ? setState(() {}) : null);
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _ticker?.cancel();
+    _ticker.cancel();
+    _client.dispose();
+    _project.dispose();
+    _note.dispose();
     super.dispose();
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && mounted) setState(() {});
-  }
-
-  Duration _worked(DateTime now) {
-    final worked = _session.workedAt(now);
-    return worked.isNegative ? Duration.zero : worked;
-  }
-
-  void _togglePause() {
-    final now = _now();
-    setState(() {
-      if (_session.isRunning) {
-        final workedMs = _session.workedAt(now).inMilliseconds;
-        _session = ActiveSession(
-          start: _session.start,
-          status: SessionStatus.paused,
-          accumulatedMs: workedMs < 0 ? 0 : workedMs,
-          note: _session.note,
-          tags: _session.tags,
-        );
-      } else {
-        _session = ActiveSession(
-          start: _session.start,
-          status: SessionStatus.running,
-          accumulatedMs: _session.accumulatedMs,
-          segmentStart: now,
-          note: _session.note,
-          tags: _session.tags,
-        );
-      }
-    });
+  /// Fills the fields once, when the session is first available.
+  void _show(ActiveSession session) {
+    if (_shown == null) {
+      _client.text = session.client;
+      _project.text = session.project;
+      _note.text = session.note;
+    }
+    _shown = session;
   }
 
   Future<void> _finish() async {
@@ -110,25 +74,9 @@ class _SessionTimerScreenState extends State<SessionTimerScreen>
       cancelLabel: 'Keep tracking',
     );
     if (!confirmed || !mounted) return;
-    // Turn the session into a saved shift; paused time is already excluded
-    // from the worked duration.
-    final now = _now();
-    final end = now.isAfter(_session.start)
-        ? now
-        : _session.start.add(const Duration(seconds: 1));
-    final worked = _worked(now).inMilliseconds;
-    final windowMs = end.difference(_session.start).inMilliseconds;
-    final shift = Shift(
-      start: _session.start.toUtc(),
-      end: end.toUtc(),
-      durationMs: worked > windowMs ? windowMs : worked,
-      note: _session.note,
-      tags: _session.tags,
-      updatedAt: now.toUtc(),
-    );
     final store = context.read<ShiftProvider>();
     final messenger = ScaffoldMessenger.of(context);
-    final saved = await store.save(shift);
+    final saved = await context.read<SessionProvider>().finish();
     if (!mounted) return;
     if (saved == null) {
       messenger.showSnackBar(SnackBar(
@@ -151,29 +99,43 @@ class _SessionTimerScreenState extends State<SessionTimerScreen>
       confirmLabel: 'Discard shift',
       cancelLabel: 'Keep tracking',
     );
-    if (confirmed && mounted) Navigator.pop(context);
-  }
-
-  String _clock(Duration duration) {
-    final safe = duration.isNegative ? Duration.zero : duration;
-    String two(int value) => value.toString().padLeft(2, '0');
-    return '${two(safe.inHours)}:${two(safe.inMinutes.remainder(60))}:${two(safe.inSeconds.remainder(60))}';
+    if (!confirmed || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final cancelled = await context.read<SessionProvider>().cancel();
+    if (!mounted) return;
+    if (!cancelled) {
+      messenger.showSnackBar(const SnackBar(
+          content: Text('Could not cancel this shift. Please try again.')));
+      return;
+    }
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<SessionProvider>();
     final settings = context.watch<SettingsProvider>();
     final theme = Theme.of(context);
-    final now = _now();
-    final worked = _worked(now);
-    final wall = now.difference(_session.start);
-    final paused = wall - worked;
+    if (provider.session != null) _show(provider.session!);
+    final session = _shown;
+    if (session == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Current shift')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    final enabled = provider.session != null && !provider.isClosing;
+    // Leaves room for the text fields while the keyboard is open.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final now = provider.now;
+    final worked = session.workedAt(now);
+    final paused = now.difference(session.start) - worked;
     final earnings = Shift.earningsFor(
       worked.inMilliseconds,
       settings.hourlyRate,
     );
     final pausedLabel =
-        paused > Duration.zero ? ' · ${shiftDuration(paused)} paused' : '';
+        paused.inMinutes > 0 ? ' · ${shiftDuration(paused)} paused' : '';
     return Scaffold(
       appBar: AppBar(title: const Text('Current shift')),
       body: Column(
@@ -181,19 +143,20 @@ class _SessionTimerScreenState extends State<SessionTimerScreen>
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(24),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Chip(
                     avatar: Icon(
-                      _session.isRunning ? Icons.circle : Icons.pause,
+                      session.isRunning ? Icons.circle : Icons.pause,
                       size: 14,
                     ),
-                    label: Text(_session.isRunning ? 'Tracking' : 'Paused'),
+                    label: Text(session.isRunning ? 'Tracking' : 'Paused'),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(_clock(worked), style: theme.textTheme.displaySmall),
+                Text(shiftClock(worked), style: theme.textTheme.displaySmall),
                 const SizedBox(height: 8),
                 if (settings.hasRate) ...[
                   Text(
@@ -216,42 +179,117 @@ class _SessionTimerScreenState extends State<SessionTimerScreen>
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      'Started ${shiftDateTime(_session.start)}$pausedLabel',
+                      'Started ${shiftDateTime(session.start)}$pausedLabel',
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FilledButton.icon(
-                  onPressed: _togglePause,
-                  icon:
-                      Icon(_session.isRunning ? Icons.pause : Icons.play_arrow),
-                  label: Text(
-                    _session.isRunning ? 'Pause shift' : 'Continue shift',
+                if (provider.storeFailed)
+                  const _Notice(
+                    icon: Icons.warning_amber,
+                    title: 'This shift is not saved on the phone',
+                    message: 'Keep Spentr open until you finish the shift.',
                   ),
+                if (provider.notificationsOff)
+                  const _Notice(
+                    icon: Icons.notifications_off_outlined,
+                    title: 'Notifications are off',
+                    message: 'The timer still works. To control it from the '
+                        'notification, allow notifications for Spentr in your '
+                        "phone's settings.",
+                  ),
+                const SizedBox(height: 16),
+                TextField(
+                  key: const Key('timer-client'),
+                  controller: _client,
+                  enabled: enabled,
+                  maxLength: _maxTagLength,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                      labelText: 'Client (optional)', counterText: ''),
+                  onChanged: (value) => provider.updateDetails(client: value),
                 ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: _finish,
-                  icon: const Icon(Icons.check),
-                  label: const Text('Finish shift'),
+                const SizedBox(height: 16),
+                TextField(
+                  key: const Key('timer-project'),
+                  controller: _project,
+                  enabled: enabled,
+                  maxLength: _maxTagLength,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                      labelText: 'Project (optional)', counterText: ''),
+                  onChanged: (value) => provider.updateDetails(project: value),
                 ),
-                const SizedBox(height: 4),
-                TextButton(
-                  onPressed: _cancel,
-                  child: const Text('Cancel shift'),
+                const SizedBox(height: 16),
+                TextField(
+                  key: const Key('timer-note'),
+                  controller: _note,
+                  enabled: enabled,
+                  maxLength: _maxNoteLength,
+                  minLines: 2,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                      labelText: 'Note (optional)', counterText: ''),
+                  onChanged: (value) => provider.updateDetails(note: value),
                 ),
               ],
             ),
           ),
+          if (!typing)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton.icon(
+                    onPressed: !enabled
+                        ? null
+                        : session.isRunning
+                            ? provider.pause
+                            : provider.resume,
+                    icon: Icon(
+                        session.isRunning ? Icons.pause : Icons.play_arrow),
+                    label: Text(
+                      session.isRunning ? 'Pause shift' : 'Continue shift',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: enabled ? _finish : null,
+                    icon: const Icon(Icons.check),
+                    label: const Text('Finish shift'),
+                  ),
+                  const SizedBox(height: 4),
+                  TextButton(
+                    onPressed: enabled ? _cancel : null,
+                    child: const Text('Cancel shift'),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
+}
+
+/// A problem the user should know about; the timer keeps working.
+class _Notice extends StatelessWidget {
+  const _Notice({
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: ListTile(
+          leading: Icon(icon),
+          title: Text(title),
+          subtitle: Text(message),
+        ),
+      );
 }

@@ -8,12 +8,14 @@ import 'package:spentr/data/local/settings_store.dart';
 import 'package:spentr/data/models/active_session.dart';
 import 'package:spentr/data/models/app_settings.dart';
 import 'package:spentr/data/models/shift.dart';
+import 'package:spentr/state/session_provider.dart';
 import 'package:spentr/state/settings_provider.dart';
 import 'package:spentr/state/shift_provider.dart';
 import 'package:spentr/ui/screens/session_timer_screen.dart';
 import 'package:spentr/ui/widgets/hourly_rate_form.dart';
 
 import 'fake_shift_repository.dart';
+import 'memory_session.dart';
 import 'memory_settings_store.dart';
 import 'sign_in_helpers.dart';
 import 'test_app.dart';
@@ -581,6 +583,28 @@ void main() {
   });
 
   group('timer earnings', () {
+    Future<SessionProvider> startedSession(DateTime Function() now) async {
+      final session = SessionProvider(
+        store: MemorySessionStore(),
+        shifts: ShiftProvider(FakeShiftRepository()),
+        notifications: FakeNotificationService(),
+        now: now,
+      );
+      addTearDown(session.dispose);
+      await session.useAccount('user-1');
+      await session.start();
+      return session;
+    }
+
+    Widget timerScreen(SettingsProvider settings, SessionProvider session) =>
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<SettingsProvider>.value(value: settings),
+            ChangeNotifierProvider<SessionProvider>.value(value: session),
+          ],
+          child: const MaterialApp(home: SessionTimerScreen()),
+        );
+
     testWidgets('the clock and earnings follow timestamps, including pause',
         (tester) async {
       final start = DateTime(2026, 11, 14, 9);
@@ -590,20 +614,9 @@ void main() {
       ));
       await settings.load();
       addTearDown(settings.dispose);
+      final session = await startedSession(() => now);
       await tester.pumpWidget(
-        ChangeNotifierProvider<SettingsProvider>.value(
-          value: settings,
-          child: MaterialApp(
-            home: SessionTimerScreen(
-              now: () => now,
-              initialSession: ActiveSession(
-                start: start,
-                status: SessionStatus.running,
-                segmentStart: start,
-              ),
-            ),
-          ),
-        ),
+        timerScreen(settings, session),
       );
       addTearDown(() async {
         await tester.pumpWidget(const SizedBox.shrink());
@@ -639,24 +652,14 @@ void main() {
     testWidgets('timer without a rate shows the duration and asks for a rate',
         (tester) async {
       final start = DateTime(2026, 11, 14, 9);
+      var now = start;
       final settings = SettingsProvider(MemorySettingsStore());
       await settings.load();
       addTearDown(settings.dispose);
+      final session = await startedSession(() => now);
+      now = start.add(const Duration(minutes: 10));
       await tester.pumpWidget(
-        ChangeNotifierProvider<SettingsProvider>.value(
-          value: settings,
-          child: MaterialApp(
-            home: SessionTimerScreen(
-              enableTicker: false,
-              now: () => start.add(const Duration(minutes: 10)),
-              initialSession: ActiveSession(
-                start: start,
-                status: SessionStatus.running,
-                segmentStart: start,
-              ),
-            ),
-          ),
-        ),
+        timerScreen(settings, session),
       );
       expect(find.text('00:10:00'), findsOneWidget);
       expect(
