@@ -9,6 +9,11 @@ import '../../state/shift_provider.dart';
 
 class ShiftFormScreen extends StatefulWidget {
   const ShiftFormScreen({super.key, this.shift, this.initialDay});
+  static const startButtonKey = Key('shift-form-start');
+  static const endButtonKey = Key('shift-form-end');
+  static const noteFieldKey = Key('shift-form-note');
+  static const saveButtonKey = Key('shift-form-save');
+
   final Shift? shift;
 
   /// New shifts opened from a calendar day start on that day (09:00–10:00).
@@ -140,10 +145,12 @@ class _ShiftFormScreenState extends State<ShiftFormScreen> {
                     'Start and end are required. Select a separate end date for overnight work.'),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
+                    key: ShiftFormScreen.startButtonKey,
                     onPressed: busy ? null : () => _pick(true),
                     icon: const Icon(Icons.event),
                     label: Text('Start: ${shiftDateTime(_start)}')),
                 OutlinedButton.icon(
+                    key: ShiftFormScreen.endButtonKey,
                     onPressed: busy ? null : () => _pick(false),
                     icon: const Icon(Icons.event),
                     label: Text('End: ${shiftDateTime(_end)}')),
@@ -165,6 +172,7 @@ class _ShiftFormScreenState extends State<ShiftFormScreen> {
                         border: OutlineInputBorder())),
                 const SizedBox(height: 16),
                 TextFormField(
+                    key: ShiftFormScreen.noteFieldKey,
                     controller: _note,
                     enabled: !busy,
                     minLines: 2,
@@ -200,6 +208,7 @@ class _ShiftFormScreenState extends State<ShiftFormScreen> {
                               color: Theme.of(context).colorScheme.error))),
                 const SizedBox(height: 16),
                 FilledButton.icon(
+                    key: ShiftFormScreen.saveButtonKey,
                     onPressed: busy ? null : _save,
                     icon: store.isSaving
                         ? const SizedBox(
