@@ -1,13 +1,16 @@
 import 'package:spentr/app.dart';
+import 'package:spentr/data/local/session_store.dart';
 import 'package:spentr/data/local/settings_store.dart';
 import 'package:spentr/data/local/sync_cursor_store.dart';
 import 'package:spentr/data/remote/spentr_api.dart';
 import 'package:spentr/data/remote/token_store.dart';
 import 'package:spentr/data/repositories/shift_repository.dart';
+import 'package:spentr/data/services/notification_service.dart';
 import 'package:spentr/state/auth_provider.dart';
 
 import 'fake_shift_repository.dart';
 import 'fake_spentr_api.dart';
+import 'memory_session.dart';
 import 'memory_settings_store.dart';
 
 class MemoryTokenStore implements TokenStore {
@@ -42,6 +45,8 @@ SpentrApp testApp({
   SpentrApi? api,
   TokenStore? tokenStore,
   AuthProvider? authProvider,
+  SessionStore? sessionStore,
+  NotificationService? notifications,
 }) =>
     SpentrApp(
       shiftRepository: shiftRepository ?? FakeShiftRepository(),
@@ -51,4 +56,6 @@ SpentrApp testApp({
       authProvider: authProvider,
       cursorStore: MemoryCursorStore(),
       connectivity: const Stream.empty(),
+      sessionStore: sessionStore ?? MemorySessionStore(),
+      notifications: notifications ?? FakeNotificationService(),
     );
