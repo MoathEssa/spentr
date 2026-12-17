@@ -23,20 +23,15 @@ import 'shift_provider.dart';
 /// returns, and on pull-to-refresh or *Sync now*.
 class SyncProvider extends ChangeNotifier {
   SyncProvider({
-    required SpentrApi api,
-    required AuthProvider auth,
-    required ShiftRepository repository,
-    required ShiftProvider shifts,
-    required SettingsProvider settings,
-    required SyncCursorStore cursors,
+    required this._api,
+    required this._auth,
+    required this._repository,
+    required this._shifts,
+    required this._settings,
+    required this._cursors,
     Stream<bool>? connectivity,
     this.debounce = const Duration(milliseconds: 800),
-  })  : _api = api,
-        _auth = auth,
-        _repository = repository,
-        _shifts = shifts,
-        _settings = settings,
-        _cursors = cursors {
+  }) {
     _connectivity = connectivity?.listen(_onConnectivity);
   }
 
@@ -142,7 +137,8 @@ class SyncProvider extends ChangeNotifier {
       } else if (error.kind == ApiErrorKind.unauthorized) {
         _running = false;
         await endSession(
-            reason: 'Your session has ended. Sign in again to keep syncing.');
+          reason: 'Your session has ended. Sign in again to keep syncing.',
+        );
         return false;
       } else {
         _status = SyncStatus.failed;
@@ -174,12 +170,13 @@ class SyncProvider extends ChangeNotifier {
     final local = _settings.settings;
     if (!local.rateSynced && local.hasRate) {
       final stored = await _api.putSettings(
-          token,
-          RemoteSettings(
-            hourlyRate: local.hourlyRate,
-            currencyCode: local.currencyCode,
-            updatedAt: local.rateUpdatedAt,
-          ));
+        token,
+        RemoteSettings(
+          hourlyRate: local.hourlyRate,
+          currencyCode: local.currencyCode,
+          updatedAt: local.rateUpdatedAt,
+        ),
+      );
       if (stored.updatedAt == local.rateUpdatedAt) {
         await _settings.markRateSynced(local.rateUpdatedAt);
       } else {

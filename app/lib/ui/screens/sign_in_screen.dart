@@ -95,7 +95,9 @@ class _SignInScreenState extends State<SignInScreen> {
     // A new account sets its rate first; a returning user goes to Home,
     // which asks for a rate if the account has none yet.
     navigator.pushNamedAndRemoveUntil(
-        _isSignUp ? AppRoutes.rateSetup : AppRoutes.home, (_) => false);
+      _isSignUp ? AppRoutes.rateSetup : AppRoutes.home,
+      (_) => false,
+    );
   }
 
   @override
@@ -109,7 +111,8 @@ class _SignInScreenState extends State<SignInScreen> {
         : (_isSignUp ? 'Creating account…' : 'Signing in…');
     return Scaffold(
       appBar: AppBar(
-          title: Text(_isSignUp ? 'Create your account' : 'Welcome to Spentr')),
+        title: Text(_isSignUp ? 'Create your account' : 'Welcome to Spentr'),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -120,8 +123,9 @@ class _SignInScreenState extends State<SignInScreen> {
                 _isSignUp
                     ? 'Track your shifts and see what your time is worth.'
                     : 'Sign in to keep tracking your time.',
-                style: theme.textTheme.bodyLarge
-                    ?.copyWith(color: scheme.onSurfaceVariant),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 24),
               TextFormField(
@@ -144,8 +148,9 @@ class _SignInScreenState extends State<SignInScreen> {
                 controller: _password,
                 enabled: !busy,
                 obscureText: !_showPassword,
-                textInputAction:
-                    _isSignUp ? TextInputAction.next : TextInputAction.done,
+                textInputAction: _isSignUp
+                    ? TextInputAction.next
+                    : TextInputAction.done,
                 onFieldSubmitted: _isSignUp ? null : (_) => _submit(),
                 decoration: InputDecoration(
                   labelText: 'Password',
@@ -158,9 +163,11 @@ class _SignInScreenState extends State<SignInScreen> {
                     tooltip: _showPassword ? 'Hide password' : 'Show password',
                     onPressed: () =>
                         setState(() => _showPassword = !_showPassword),
-                    icon: Icon(_showPassword
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined),
+                    icon: Icon(
+                      _showPassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                    ),
                   ),
                 ),
                 validator: _validatePassword,
@@ -193,26 +200,30 @@ class _SignInScreenState extends State<SignInScreen> {
                     ? const SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2))
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : Icon(_isSignUp ? Icons.person_add_alt_1 : Icons.login),
-                label: Text(busy
-                    ? busyLabel
-                    : (_isSignUp ? 'Create account' : 'Sign in')),
+                label: Text(
+                  busy ? busyLabel : (_isSignUp ? 'Create account' : 'Sign in'),
+                ),
               ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: busy ? null : _toggleMode,
-                child: Text(_isSignUp
-                    ? 'Already registered? Sign in'
-                    : 'New to Spentr? Create an account'),
+                child: Text(
+                  _isSignUp
+                      ? 'Already registered? Sign in'
+                      : 'New to Spentr? Create an account',
+                ),
               ),
               const SizedBox(height: 16),
               Text(
                 'Your shifts are saved on this phone first and synced to your '
                 'account, so they are safe if you change phones.',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: scheme.onSurfaceVariant),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -240,14 +251,18 @@ class _ErrorBanner extends StatelessWidget {
           color: scheme.errorContainer,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(children: [
-          Icon(Icons.error_outline, color: scheme.onErrorContainer),
-          const SizedBox(width: 12),
-          Expanded(
-            child:
-                Text(message, style: TextStyle(color: scheme.onErrorContainer)),
-          ),
-        ]),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline, color: scheme.onErrorContainer),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(color: scheme.onErrorContainer),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

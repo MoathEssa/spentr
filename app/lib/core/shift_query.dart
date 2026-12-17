@@ -14,8 +14,8 @@ enum ShiftSort {
 /// A local calendar date range, inclusive at both ends.
 class DayRange {
   DayRange(DateTime start, DateTime end)
-      : start = dateOnly(start),
-        end = dateOnly(end);
+    : start = dateOnly(start),
+      end = dateOnly(end);
 
   final DateTime start;
   final DateTime end;
@@ -64,13 +64,12 @@ class ShiftFilter {
     bool clearRange = false,
     Set<String>? tags,
     ShiftSort? sort,
-  }) =>
-      ShiftFilter(
-        query: query ?? this.query,
-        range: clearRange ? null : (range ?? this.range),
-        tags: tags ?? this.tags,
-        sort: sort ?? this.sort,
-      );
+  }) => ShiftFilter(
+    query: query ?? this.query,
+    range: clearRange ? null : (range ?? this.range),
+    tags: tags ?? this.tags,
+    sort: sort ?? this.sort,
+  );
 
   /// Keeps the search text and sort; clears the sheet's filters.
   ShiftFilter withoutFilters() => ShiftFilter(query: query, sort: sort);
@@ -95,8 +94,10 @@ class ShiftFilter {
       ShiftSort.newest => newestFirst,
       ShiftSort.oldest => (a, b) => a.start.compareTo(b.start),
       ShiftSort.longest => (a, b) => b.durationMs.compareTo(a.durationMs),
-      ShiftSort.highestEarnings => (a, b) =>
-          b.earnings(hourlyRate).compareTo(a.earnings(hourlyRate)),
+      ShiftSort.highestEarnings => (
+        a,
+        b,
+      ) => b.earnings(hourlyRate).compareTo(a.earnings(hourlyRate)),
     };
     result.sort((a, b) {
       final order = compare(a, b);
@@ -111,8 +112,7 @@ List<String> allTags(Iterable<Shift> shifts) {
   final tags = <String>{
     for (final shift in shifts)
       if (!shift.isDeleted) ...shift.tags,
-  }.toList()
-    ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  }.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   return tags;
 }
 

@@ -15,7 +15,7 @@ abstract class TokenStore {
 /// plain shared preferences.
 class SecureTokenStore implements TokenStore {
   SecureTokenStore([FlutterSecureStorage? storage])
-      : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage();
 
   static const _key = 'auth.session';
   final FlutterSecureStorage _storage;

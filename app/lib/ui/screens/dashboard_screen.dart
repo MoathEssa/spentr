@@ -92,7 +92,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ? periodEarnings(
                         shifts: shifts,
                         hourlyRate: settings.hourlyRate,
-                        now: now)
+                        now: now,
+                      )
                     : null,
                 settings: settings,
               ),
@@ -109,16 +110,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 onDayTap: (day) => showDayDetailsSheet(context, day),
               ),
               const SizedBox(height: 16),
-              Row(children: [
-                Expanded(
-                  child: Text('Recent shifts',
-                      style: Theme.of(context).textTheme.titleMedium),
-                ),
-                TextButton(
-                  onPressed: widget.onViewAllShifts,
-                  child: const Text('View all'),
-                ),
-              ]),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Recent shifts',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: widget.onViewAllShifts,
+                    child: const Text('View all'),
+                  ),
+                ],
+              ),
               if (shifts.isEmpty)
                 EmptyState(
                   icon: Icons.work_history_outlined,
@@ -177,12 +182,14 @@ class _ShiftButtonState extends State<_ShiftButton> {
     final session = provider.session;
     return FilledButton.icon(
       onPressed: () => _open(provider),
-      icon: Icon(session == null || session.isRunning
-          ? Icons.play_arrow
-          : Icons.pause),
-      label: Text(session == null
-          ? 'Start shift'
-          : 'Resume shift · ${shiftClock(provider.worked)}'),
+      icon: Icon(
+        session == null || session.isRunning ? Icons.play_arrow : Icons.pause,
+      ),
+      label: Text(
+        session == null
+            ? 'Start shift'
+            : 'Resume shift · ${shiftClock(provider.worked)}',
+      ),
     );
   }
 }
@@ -207,71 +214,89 @@ class _PeriodTotals extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final money = this.money;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Card(
-        color: scheme.primaryContainer,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('THIS MONTH',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          color: scheme.primaryContainer,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'THIS MONTH',
                   style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onPrimaryContainer, letterSpacing: 0.8)),
-              const SizedBox(height: 6),
-              if (money != null)
-                Text(_money(money.month),
+                    color: scheme.onPrimaryContainer,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                if (money != null)
+                  Text(
+                    _money(money.month),
                     key: const Key('earnings-month'),
                     style: theme.textTheme.headlineMedium?.copyWith(
-                        color: scheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w600)),
-              Text(
-                money == null
-                    ? shiftDuration(hours.month)
-                    : '${shiftDuration(hours.month)} worked'
-                        ' · ${_money(settings.hourlyRate)} / hour',
-                key: const Key('hours-month'),
-                style: (money == null
-                        ? theme.textTheme.headlineMedium
-                        : theme.textTheme.bodyMedium)
-                    ?.copyWith(color: scheme.onPrimaryContainer),
-              ),
-              if (money == null) ...[
-                const SizedBox(height: 8),
-                Text('Set an hourly rate in Settings to see totals.',
-                    style: TextStyle(color: scheme.onPrimaryContainer)),
-                TextButton(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  onPressed: () =>
-                      Navigator.pushNamed(context, AppRoutes.rateSettings),
-                  child: const Text('Set hourly rate'),
+                      color: scheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                Text(
+                  money == null
+                      ? shiftDuration(hours.month)
+                      : '${shiftDuration(hours.month)} worked'
+                            ' · ${_money(settings.hourlyRate)} / hour',
+                  key: const Key('hours-month'),
+                  style:
+                      (money == null
+                              ? theme.textTheme.headlineMedium
+                              : theme.textTheme.bodyMedium)
+                          ?.copyWith(color: scheme.onPrimaryContainer),
                 ),
+                if (money == null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Set an hourly rate in Settings to see totals.',
+                    style: TextStyle(color: scheme.onPrimaryContainer),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    onPressed: () =>
+                        Navigator.pushNamed(context, AppRoutes.rateSettings),
+                    child: const Text('Set hourly rate'),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
-      ),
-      const SizedBox(height: 8),
-      Row(children: [
-        _StatCard(
-            label: 'Today',
-            hours: hours.today,
-            amount: money == null ? null : _money(money.today),
-            moneyKey: const Key('earnings-today')),
-        const SizedBox(width: 8),
-        _StatCard(
-            label: 'This week',
-            hours: hours.week,
-            amount: money == null ? null : _money(money.week),
-            moneyKey: const Key('earnings-week')),
-        const SizedBox(width: 8),
-        _StatCard(
-            label: 'All time',
-            hours: hours.allTime,
-            amount: money == null ? null : _money(money.allTime),
-            moneyKey: const Key('earnings-all')),
-      ]),
-    ]);
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            _StatCard(
+              label: 'Today',
+              hours: hours.today,
+              amount: money == null ? null : _money(money.today),
+              moneyKey: const Key('earnings-today'),
+            ),
+            const SizedBox(width: 8),
+            _StatCard(
+              label: 'This week',
+              hours: hours.week,
+              amount: money == null ? null : _money(money.week),
+              moneyKey: const Key('earnings-week'),
+            ),
+            const SizedBox(width: 8),
+            _StatCard(
+              label: 'All time',
+              hours: hours.allTime,
+              amount: money == null ? null : _money(money.allTime),
+              moneyKey: const Key('earnings-all'),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -299,19 +324,25 @@ class _StatCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label,
-                  style: theme.textTheme.labelMedium
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(height: 4),
               Text(shiftDuration(hours), style: theme.textTheme.titleMedium),
               if (amount != null)
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(amount!,
-                      key: moneyKey,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.primary)),
+                  child: Text(
+                    amount!,
+                    key: moneyKey,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -348,8 +379,10 @@ class _MonthCalendar extends StatelessWidget {
     final scheme = theme.colorScheme;
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
     final leadingBlanks = DateTime(month.year, month.month).weekday - 1;
-    final monthWorked =
-        totals.values.fold(Duration.zero, (sum, day) => sum + day.worked);
+    final monthWorked = totals.values.fold(
+      Duration.zero,
+      (sum, day) => sum + day.worked,
+    );
     final monthSummary = settings.hasRate
         ? '${shiftDuration(monthWorked)} · ${formatMoney(Shift.earningsFor(monthWorked.inMilliseconds, settings.hourlyRate), settings.currencyCode)}'
         : shiftDuration(monthWorked);
@@ -357,61 +390,81 @@ class _MonthCalendar extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
-        child: Column(children: [
-          Row(children: [
-            IconButton(
-                tooltip: 'Previous month',
-                onPressed: onPrevious,
-                icon: const Icon(Icons.chevron_left)),
-            Expanded(
-              child: Column(children: [
-                Text(monthLabel(month),
-                    key: const Key('calendar-month'),
-                    style: theme.textTheme.titleMedium),
-                Text(monthSummary,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: scheme.onSurfaceVariant)),
-              ]),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  tooltip: 'Previous month',
+                  onPressed: onPrevious,
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Text(
+                        monthLabel(month),
+                        key: const Key('calendar-month'),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      Text(
+                        monthSummary,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Next month',
+                  onPressed: onNext,
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
             ),
-            IconButton(
-                tooltip: 'Next month',
-                onPressed: onNext,
-                icon: const Icon(Icons.chevron_right)),
-          ]),
-          const SizedBox(height: 4),
-          Row(children: [
-            for (final initial in weekdayInitials)
-              Expanded(
-                child: Center(
-                  child: Text(initial,
-                      style: theme.textTheme.labelSmall
-                          ?.copyWith(color: scheme.onSurfaceVariant)),
-                ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                for (final initial in weekdayInitials)
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        initial,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            GridView.count(
+              crossAxisCount: 7,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 4,
+              crossAxisSpacing: 4,
+              // Cell height grows with system text size instead of being tied to width.
+              mainAxisExtent: math.max(
+                52.0,
+                52 * MediaQuery.textScalerOf(context).scale(14) / 14,
               ),
-          ]),
-          const SizedBox(height: 4),
-          GridView.count(
-            crossAxisCount: 7,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 4,
-            crossAxisSpacing: 4,
-            // Cell height grows with system text size instead of being tied to width.
-            mainAxisExtent: math.max(
-                52.0, 52 * MediaQuery.textScalerOf(context).scale(14) / 14),
-            children: [
-              for (var i = 0; i < leadingBlanks; i++) const SizedBox.shrink(),
-              for (var d = 1; d <= daysInMonth; d++)
-                _DayCell(
-                  day: DateTime(month.year, month.month, d),
-                  total: totals[DateTime(month.year, month.month, d)],
-                  isToday: DateTime(month.year, month.month, d) == today,
-                  settings: settings,
-                  onTap: onDayTap,
-                ),
-            ],
-          ),
-        ]),
+              children: [
+                for (var i = 0; i < leadingBlanks; i++) const SizedBox.shrink(),
+                for (var d = 1; d <= daysInMonth; d++)
+                  _DayCell(
+                    day: DateTime(month.year, month.month, d),
+                    total: totals[DateTime(month.year, month.month, d)],
+                    isToday: DateTime(month.year, month.month, d) == today,
+                    settings: settings,
+                    onTap: onDayTap,
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -441,12 +494,16 @@ class _DayCell extends StatelessWidget {
     final caption = !worked
         ? null
         : settings.hasRate
-            ? compactAmount(total.earnings(settings.hourlyRate))
-            : compactHours(total.worked);
+        ? compactAmount(total.earnings(settings.hourlyRate))
+        : compactHours(total.worked);
     return Semantics(
       button: true,
       label:
-          '${dayLabel(day)}${!worked ? '' : total.shiftCount == 1 ? ', 1 shift' : ', ${total.shiftCount} shifts'}',
+          '${dayLabel(day)}${!worked
+              ? ''
+              : total.shiftCount == 1
+              ? ', 1 shift'
+              : ', ${total.shiftCount} shifts'}',
       child: Material(
         color: worked ? scheme.primaryContainer : Colors.transparent,
         shape: RoundedRectangleBorder(
@@ -462,16 +519,23 @@ class _DayCell extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('${day.day}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: worked || isToday ? FontWeight.w600 : null,
-                      color: worked ? scheme.onPrimaryContainer : null)),
+              Text(
+                '${day.day}',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: worked || isToday ? FontWeight.w600 : null,
+                  color: worked ? scheme.onPrimaryContainer : null,
+                ),
+              ),
               if (caption != null)
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(caption,
-                      style: theme.textTheme.labelSmall
-                          ?.copyWith(color: scheme.primary, fontSize: 10)),
+                  child: Text(
+                    caption,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.primary,
+                      fontSize: 10,
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -517,10 +581,12 @@ class _SyncBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final offline = sync.status == SyncStatus.offline;
-    final background =
-        offline ? scheme.secondaryContainer : scheme.errorContainer;
-    final foreground =
-        offline ? scheme.onSecondaryContainer : scheme.onErrorContainer;
+    final background = offline
+        ? scheme.secondaryContainer
+        : scheme.errorContainer;
+    final foreground = offline
+        ? scheme.onSecondaryContainer
+        : scheme.onErrorContainer;
     return Card(
       key: const Key('sync-banner'),
       color: background,
@@ -528,10 +594,11 @@ class _SyncBanner extends StatelessWidget {
         leading: Icon(syncIcon(sync.status), color: foreground),
         title: Text(syncSummary(sync), style: TextStyle(color: foreground)),
         subtitle: Text(
-            offline
-                ? 'Your shifts are saved on this phone and sync when you are back online.'
-                : (sync.errorMessage ?? 'Please try again.'),
-            style: TextStyle(color: foreground)),
+          offline
+              ? 'Your shifts are saved on this phone and sync when you are back online.'
+              : (sync.errorMessage ?? 'Please try again.'),
+          style: TextStyle(color: foreground),
+        ),
         trailing: TextButton(
           style: TextButton.styleFrom(foregroundColor: foreground),
           onPressed: sync.syncNow,

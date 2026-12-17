@@ -31,21 +31,25 @@ class OptionalFeatureScreen extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon,
-                      size: 56, color: theme.colorScheme.onSurfaceVariant),
+                  Icon(
+                    icon,
+                    size: 56,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(height: 20),
-                  Text('Not completed',
-                      style: theme.textTheme.headlineSmall,
-                      textAlign: TextAlign.center),
+                  Text(
+                    'Not completed',
+                    style: theme.textTheme.headlineSmall,
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 12),
-                  Text('Optional feature $feature',
-                      style: theme.textTheme.labelLarge),
+                  Text(
+                    'Optional feature $feature',
+                    style: theme.textTheme.labelLarge,
+                  ),
                   const SizedBox(height: 12),
                   Text(description, textAlign: TextAlign.center),
-                  if (action != null) ...[
-                    const SizedBox(height: 24),
-                    action!,
-                  ],
+                  if (action != null) ...[const SizedBox(height: 24), action!],
                 ],
               ),
             ),

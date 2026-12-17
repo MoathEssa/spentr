@@ -47,15 +47,14 @@ SpentrApp testApp({
   AuthProvider? authProvider,
   SessionStore? sessionStore,
   NotificationService? notifications,
-}) =>
-    SpentrApp(
-      shiftRepository: shiftRepository ?? FakeShiftRepository(),
-      settingsStore: settingsStore ?? MemorySettingsStore(),
-      api: api ?? FakeSpentrApi(),
-      tokenStore: tokenStore ?? MemoryTokenStore(),
-      authProvider: authProvider,
-      cursorStore: MemoryCursorStore(),
-      connectivity: const Stream.empty(),
-      sessionStore: sessionStore ?? MemorySessionStore(),
-      notifications: notifications ?? FakeNotificationService(),
-    );
+}) => SpentrApp(
+  shiftRepository: shiftRepository ?? FakeShiftRepository(),
+  settingsStore: settingsStore ?? MemorySettingsStore(),
+  api: api ?? FakeSpentrApi(),
+  tokenStore: tokenStore ?? MemoryTokenStore(),
+  authProvider: authProvider,
+  cursorStore: MemoryCursorStore(),
+  connectivity: const Stream.empty(),
+  sessionStore: sessionStore ?? MemorySessionStore(),
+  notifications: notifications ?? FakeNotificationService(),
+);

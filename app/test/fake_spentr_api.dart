@@ -38,8 +38,10 @@ class FakeSpentrApi implements SpentrApi {
   void _check() {
     calls++;
     if (offline) {
-      throw const ApiException(ApiErrorKind.offline,
-          "Can't reach the Spentr server. Check your connection and try again.");
+      throw const ApiException(
+        ApiErrorKind.offline,
+        "Can't reach the Spentr server. Check your connection and try again.",
+      );
     }
   }
 
@@ -47,17 +49,19 @@ class FakeSpentrApi implements SpentrApi {
     _check();
     final id = token.replaceFirst('token-', '');
     if (rejectTokens || !_ids.containsValue(id)) {
-      throw const ApiException(ApiErrorKind.unauthorized,
-          'Your session has ended. Please sign in again.');
+      throw const ApiException(
+        ApiErrorKind.unauthorized,
+        'Your session has ended. Please sign in again.',
+      );
     }
     return id;
   }
 
   AuthSession _session(String email) => AuthSession(
-        token: 'token-${_ids[email]}',
-        expiresAt: DateTime.now().add(const Duration(days: 30)),
-        user: User(id: _ids[email]!, email: email),
-      );
+    token: 'token-${_ids[email]}',
+    expiresAt: DateTime.now().add(const Duration(days: 30)),
+    user: User(id: _ids[email]!, email: email),
+  );
 
   void _create(String email, String password) {
     _passwords[email] = password;
@@ -70,7 +74,9 @@ class FakeSpentrApi implements SpentrApi {
     final key = email.toLowerCase();
     if (_passwords.containsKey(key)) {
       throw const ApiException(
-          ApiErrorKind.conflict, 'An account with this email already exists.');
+        ApiErrorKind.conflict,
+        'An account with this email already exists.',
+      );
     }
     _create(key, password);
     return _session(key);
@@ -83,7 +89,9 @@ class FakeSpentrApi implements SpentrApi {
     if (!_passwords.containsKey(key) && autoRegister) _create(key, password);
     if (_passwords[key] != password) {
       throw const ApiException(
-          ApiErrorKind.unauthorized, 'Email or password is incorrect.');
+        ApiErrorKind.unauthorized,
+        'Email or password is incorrect.',
+      );
     }
     return _session(key);
   }
@@ -95,7 +103,9 @@ class FakeSpentrApi implements SpentrApi {
 
   @override
   Future<RemoteSettings> putSettings(
-      String token, RemoteSettings settings) async {
+    String token,
+    RemoteSettings settings,
+  ) async {
     final id = _user(token);
     final current = _settings[id];
     if (current == null || settings.updatedAt > current.updatedAt) {
@@ -107,10 +117,11 @@ class FakeSpentrApi implements SpentrApi {
   @override
   Future<ShiftChanges> getShiftChanges(String token, int since) async {
     final id = _user(token);
-    final changed = (_shifts[id]?.values ?? <_Stored>[])
-        .where((s) => s.modified > since)
-        .toList()
-      ..sort((a, b) => a.modified.compareTo(b.modified));
+    final changed =
+        (_shifts[id]?.values ?? <_Stored>[])
+            .where((s) => s.modified > since)
+            .toList()
+          ..sort((a, b) => a.modified.compareTo(b.modified));
     return ShiftChanges(
       changed.map((s) => s.shift).toList(),
       changed.isEmpty ? since : changed.last.modified,

@@ -11,10 +11,8 @@ class DayTotal {
   double earnings(double hourlyRate) =>
       Shift.earningsFor(worked.inMilliseconds, hourlyRate);
 
-  DayTotal add(Shift shift) => DayTotal(
-        worked: worked + shift.duration,
-        shiftCount: shiftCount + 1,
-      );
+  DayTotal add(Shift shift) =>
+      DayTotal(worked: worked + shift.duration, shiftCount: shiftCount + 1);
 }
 
 /// Worked hours for the local day, week (Monday start), month and all time.
@@ -40,8 +38,9 @@ PeriodHours periodHours({
   required DateTime now,
 }) {
   final today = dateOnly(now);
-  final weekStart =
-      today.subtract(Duration(days: today.weekday - DateTime.monday));
+  final weekStart = today.subtract(
+    Duration(days: today.weekday - DateTime.monday),
+  );
   final weekEnd = weekStart.add(const Duration(days: 7));
   final monthStart = DateTime(today.year, today.month);
   final monthEnd = DateTime(today.year, today.month + 1);

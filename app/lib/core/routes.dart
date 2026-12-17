@@ -35,22 +35,19 @@ abstract final class AppRoutes {
     final Widget? page = switch (settings.name) {
       signIn => const SignInScreen(),
       rateSetup => const RateSetupScreen(),
-      home ||
-      history ||
-      statistics ||
-      AppRoutes.settings =>
-        RootShell(initialIndex: _tabs.indexOf(settings.name!)),
+      home || history || statistics || AppRoutes.settings => RootShell(
+        initialIndex: _tabs.indexOf(settings.name!),
+      ),
       timer => const SessionTimerScreen(),
       shiftDetail => ShiftDetailScreen(
-          shiftId: settings.arguments is int ? settings.arguments as int : null,
-        ),
+        shiftId: settings.arguments is int ? settings.arguments as int : null,
+      ),
       shiftForm => ShiftFormScreen(
-          shift:
-              settings.arguments is Shift ? settings.arguments as Shift : null,
-          initialDay: settings.arguments is DateTime
-              ? settings.arguments as DateTime
-              : null,
-        ),
+        shift: settings.arguments is Shift ? settings.arguments as Shift : null,
+        initialDay: settings.arguments is DateTime
+            ? settings.arguments as DateTime
+            : null,
+      ),
       rateSettings => const RateSettingsScreen(),
       export => const ExportScreen(),
       importReview => const ImportReviewScreen(),
@@ -62,9 +59,6 @@ abstract final class AppRoutes {
       return null;
     }
 
-    return MaterialPageRoute<void>(
-      settings: settings,
-      builder: (_) => page,
-    );
+    return MaterialPageRoute<void>(settings: settings, builder: (_) => page);
   }
 }

@@ -4,11 +4,11 @@ import '../../data/models/sync_status.dart';
 import '../../state/sync_provider.dart';
 
 IconData syncIcon(SyncStatus status) => switch (status) {
-      SyncStatus.synced => Icons.cloud_done_outlined,
-      SyncStatus.syncing => Icons.cloud_sync_outlined,
-      SyncStatus.offline => Icons.cloud_off_outlined,
-      SyncStatus.failed => Icons.sync_problem_outlined,
-    };
+  SyncStatus.synced => Icons.cloud_done_outlined,
+  SyncStatus.syncing => Icons.cloud_sync_outlined,
+  SyncStatus.offline => Icons.cloud_off_outlined,
+  SyncStatus.failed => Icons.sync_problem_outlined,
+};
 
 /// "Synced just now", "Offline · 2 changes waiting", "Sync could not finish".
 String syncSummary(SyncProvider sync, {DateTime? now}) {
@@ -19,9 +19,10 @@ String syncSummary(SyncProvider sync, {DateTime? now}) {
     SyncStatus.syncing => 'Syncing…',
     SyncStatus.offline => 'Offline$waiting',
     SyncStatus.failed => 'Sync could not finish$waiting',
-    SyncStatus.synced => sync.lastSyncAt == null
-        ? 'Not synced yet'
-        : 'Synced ${_ago(sync.lastSyncAt!, now ?? DateTime.now())}',
+    SyncStatus.synced =>
+      sync.lastSyncAt == null
+          ? 'Not synced yet'
+          : 'Synced ${_ago(sync.lastSyncAt!, now ?? DateTime.now())}',
   };
 }
 

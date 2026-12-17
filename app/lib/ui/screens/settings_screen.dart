@@ -24,8 +24,8 @@ class SettingsScreen extends StatelessWidget {
       message: pending == 0
           ? 'Your shifts are saved in your account. Sign in again to see them.'
           : '$pending ${pending == 1 ? 'change has' : 'changes have'} not '
-              'reached the server yet. They stay on this phone and sync the '
-              'next time you sign in with this account.',
+                'reached the server yet. They stay on this phone and sync the '
+                'next time you sign in with this account.',
       confirmLabel: 'Sign out',
       cancelLabel: 'Cancel',
     );
@@ -52,8 +52,9 @@ class SettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
               'Make Spentr work for you.',
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           if (settings.errorMessage != null)
@@ -81,7 +82,8 @@ class SettingsScreen extends StatelessWidget {
                 ? const SizedBox(
                     width: 24,
                     height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2))
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : TextButton(
                     onPressed: sync.syncNow,
                     child: const Text('Sync now'),
@@ -132,9 +134,13 @@ class _SectionLabel extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(label.toUpperCase(),
-          style: theme.textTheme.labelMedium
-              ?.copyWith(color: theme.colorScheme.primary, letterSpacing: 0.8)),
+      child: Text(
+        label.toUpperCase(),
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.primary,
+          letterSpacing: 0.8,
+        ),
+      ),
     );
   }
 }

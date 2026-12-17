@@ -84,8 +84,10 @@ class ShiftProvider extends ChangeNotifier {
     _emit();
     try {
       shift.validate();
-      final changed =
-          shift.copyWith(updatedAt: DateTime.now().toUtc(), isSynced: false);
+      final changed = shift.copyWith(
+        updatedAt: DateTime.now().toUtc(),
+        isSynced: false,
+      );
       final Shift saved;
       if (changed.id == null) {
         saved = await _repository.insert(changed);

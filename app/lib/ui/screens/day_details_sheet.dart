@@ -33,33 +33,40 @@ class _DayDetails extends StatelessWidget {
     final settings = context.watch<SettingsProvider>();
     final theme = Theme.of(context);
     final shifts = shiftsOnDay(store.shifts, day);
-    final worked =
-        shifts.fold(Duration.zero, (sum, shift) => sum + shift.duration);
+    final worked = shifts.fold(
+      Duration.zero,
+      (sum, shift) => sum + shift.duration,
+    );
     final summary = [
       '${shifts.length} ${shifts.length == 1 ? 'shift' : 'shifts'}',
       shiftDuration(worked),
       if (settings.hasRate)
         formatMoney(
-            Shift.earningsFor(worked.inMilliseconds, settings.hourlyRate),
-            settings.currencyCode),
+          Shift.earningsFor(worked.inMilliseconds, settings.hourlyRate),
+          settings.currencyCode,
+        ),
     ].join(' · ');
 
     void closeSheet() => Navigator.pop(context);
 
     return SafeArea(
       child: ConstrainedBox(
-        constraints:
-            BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+        ),
         child: ListView(
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
             Text(dayLabel(day), style: theme.textTheme.titleLarge),
             const SizedBox(height: 4),
-            Text(summary,
-                key: const Key('day-summary'),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(
+              summary,
+              key: const Key('day-summary'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: 12),
             if (shifts.isEmpty)
               const Padding(

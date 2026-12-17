@@ -100,8 +100,9 @@ class _HourlyRateFormState extends State<HourlyRateForm> {
           if (widget.subheading != null) ...[
             Text(
               widget.subheading!,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 24),
           ],
@@ -144,13 +145,15 @@ class _HourlyRateFormState extends State<HourlyRateForm> {
               final rate = RateInput.tryParse(value.text);
               final body = rate == null
                   ? 'Enter a valid rate to preview earnings.'
-                  : widget.previewText(formatMoney(
-                      Shift.earningsFor(
-                        widget.previewDuration.inMilliseconds,
-                        rate,
+                  : widget.previewText(
+                      formatMoney(
+                        Shift.earningsFor(
+                          widget.previewDuration.inMilliseconds,
+                          rate,
+                        ),
+                        _currency,
                       ),
-                      _currency,
-                    ));
+                    );
               return Card(
                 color: scheme.primaryContainer,
                 child: Padding(
@@ -158,8 +161,10 @@ class _HourlyRateFormState extends State<HourlyRateForm> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(widget.previewHeading,
-                          style: theme.textTheme.labelMedium),
+                      Text(
+                        widget.previewHeading,
+                        style: theme.textTheme.labelMedium,
+                      ),
                       const SizedBox(height: 4),
                       Text(body),
                     ],
@@ -172,8 +177,9 @@ class _HourlyRateFormState extends State<HourlyRateForm> {
             const SizedBox(height: 12),
             Text(
               widget.footnote!,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ],
           if (widget.saveError != null) ...[

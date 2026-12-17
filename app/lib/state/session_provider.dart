@@ -17,14 +17,11 @@ import 'shift_provider.dart';
 /// the sync.
 class SessionProvider extends ChangeNotifier {
   SessionProvider({
-    required SessionStore store,
-    required ShiftProvider shifts,
-    required NotificationService notifications,
+    required this._store,
+    required this._shifts,
+    required this._notifications,
     DateTime Function()? now,
-  })  : _store = store,
-        _shifts = shifts,
-        _notifications = notifications,
-        _now = now ?? DateTime.now {
+  }) : _now = now ?? DateTime.now {
     _shifts.addListener(_dropIfAlreadySaved);
   }
 
@@ -107,40 +104,43 @@ class SessionProvider extends ChangeNotifier {
   /// Starts a shift. If one is already open it is kept, so there is never
   /// more than one.
   Future<void> start() => _enqueue(() async {
-        if (_userId == null || _session != null) return;
-        final now = _now();
-        _asking = true;
-        await _change(ActiveSession(
-          id: newUuid(),
-          start: now,
-          status: SessionStatus.running,
-          segmentStart: now,
-        ));
-        // Not awaited: the timer must not wait for the permission dialog.
-        unawaited(_askForNotifications());
-      });
+    if (_userId == null || _session != null) return;
+    final now = _now();
+    _asking = true;
+    await _change(
+      ActiveSession(
+        id: newUuid(),
+        start: now,
+        status: SessionStatus.running,
+        segmentStart: now,
+      ),
+    );
+    // Not awaited: the timer must not wait for the permission dialog.
+    unawaited(_askForNotifications());
+  });
 
   Future<void> pause() => _enqueue(() async {
-        final session = _session;
-        if (session == null || !session.isRunning) return;
-        await _change(session.pausedAt(_now()));
-        unawaited(_updateNotification());
-      });
+    final session = _session;
+    if (session == null || !session.isRunning) return;
+    await _change(session.pausedAt(_now()));
+    unawaited(_updateNotification());
+  });
 
   /// Continues a paused shift.
   Future<void> resume() => _enqueue(() async {
-        final session = _session;
-        if (session == null || session.isRunning) return;
-        await _change(session.continuedAt(_now()));
-        unawaited(_updateNotification());
-      });
+    final session = _session;
+    if (session == null || session.isRunning) return;
+    await _change(session.continuedAt(_now()));
+    unawaited(_updateNotification());
+  });
 
   Future<void> updateDetails({String? note, String? client, String? project}) =>
       _enqueue(() async {
         final session = _session;
         if (session == null) return;
         await _change(
-            session.withDetails(note: note, client: client, project: project));
+          session.withDetails(note: note, client: client, project: project),
+        );
       });
 
   Future<void> _change(ActiveSession next) async {
@@ -162,17 +162,17 @@ class SessionProvider extends ChangeNotifier {
   /// Saves the open shift through [ShiftProvider] and closes it. Returns
   /// null, and keeps the session open, when the shift could not be saved.
   Future<Shift?> finish() => _close((userId) async {
-        final session = _session!;
-        final saved = await _shifts.save(_toShift(session, _now()));
-        if (saved == null) return null;
-        try {
-          await _store.clear(userId);
-        } catch (_) {
-          // The shift is saved. If this session is read again, its id
-          // shows that and _dropIfAlreadySaved removes it.
-        }
-        return saved;
-      });
+    final session = _session!;
+    final saved = await _shifts.save(_toShift(session, _now()));
+    if (saved == null) return null;
+    try {
+      await _store.clear(userId);
+    } catch (_) {
+      // The shift is saved. If this session is read again, its id
+      // shows that and _dropIfAlreadySaved removes it.
+    }
+    return saved;
+  });
 
   /// Discards the open shift without saving anything. Returns false when it
   /// could not be removed from the phone.
@@ -241,8 +241,9 @@ class SessionProvider extends ChangeNotifier {
 
   /// Connects the notification: *Open timer* calls [onOpenTimer] once the
   /// saved session has been read, and only if a shift is open.
-  Future<void> listenToNotifications(
-      {required VoidCallback onOpenTimer}) async {
+  Future<void> listenToNotifications({
+    required VoidCallback onOpenTimer,
+  }) async {
     try {
       await _notifications.start(
         onSessionChanged: refresh,

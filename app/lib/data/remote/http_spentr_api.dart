@@ -16,22 +16,30 @@ class HttpSpentrApi implements SpentrApi {
     // The free hosting tier sleeps when idle; waking it (and the paused
     // database) can take 20-40 s on the first request.
     this.timeout = const Duration(seconds: 45),
-  })  : _client = client ?? http.Client(),
-        _base = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/');
+  }) : _client = client ?? http.Client(),
+       _base = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/');
 
   final http.Client _client;
   final Uri _base;
   final Duration timeout;
 
   @override
-  Future<AuthSession> register(String email, String password) async =>
-      _session(await _send('POST', 'api/auth/register',
-          body: {'email': email, 'password': password}));
+  Future<AuthSession> register(String email, String password) async => _session(
+    await _send(
+      'POST',
+      'api/auth/register',
+      body: {'email': email, 'password': password},
+    ),
+  );
 
   @override
-  Future<AuthSession> login(String email, String password) async =>
-      _session(await _send('POST', 'api/auth/login',
-          body: {'email': email, 'password': password}));
+  Future<AuthSession> login(String email, String password) async => _session(
+    await _send(
+      'POST',
+      'api/auth/login',
+      body: {'email': email, 'password': password},
+    ),
+  );
 
   @override
   Future<RemoteSettings> getSettings(String token) async =>
@@ -39,12 +47,20 @@ class HttpSpentrApi implements SpentrApi {
 
   @override
   Future<RemoteSettings> putSettings(
-          String token, RemoteSettings settings) async =>
-      _settings(await _send('PUT', 'api/settings', token: token, body: {
+    String token,
+    RemoteSettings settings,
+  ) async => _settings(
+    await _send(
+      'PUT',
+      'api/settings',
+      token: token,
+      body: {
         'hourlyRate': settings.hourlyRate,
         'currencyCode': settings.currencyCode,
         'updatedAt': settings.updatedAt,
-      }));
+      },
+    ),
+  );
 
   @override
   Future<ShiftChanges> getShiftChanges(String token, int since) async {
@@ -56,9 +72,14 @@ class HttpSpentrApi implements SpentrApi {
   }
 
   @override
-  Future<Shift> putShift(String token, Shift shift) async =>
-      Shift.fromApi(await _send('PUT', 'api/shifts/${shift.serverId}',
-          token: token, body: shift.toApi()));
+  Future<Shift> putShift(String token, Shift shift) async => Shift.fromApi(
+    await _send(
+      'PUT',
+      'api/shifts/${shift.serverId}',
+      token: token,
+      body: shift.toApi(),
+    ),
+  );
 
   Future<Map<String, Object?>> _send(
     String method,
@@ -77,16 +98,23 @@ class HttpSpentrApi implements SpentrApi {
     final http.Response response;
     try {
       response = await http.Response.fromStream(
-          await _client.send(request).timeout(timeout));
+        await _client.send(request).timeout(timeout),
+      );
     } on TimeoutException {
-      throw const ApiException(ApiErrorKind.offline,
-          'The Spentr server did not answer. Check your connection and try again.');
+      throw const ApiException(
+        ApiErrorKind.offline,
+        'The Spentr server did not answer. Check your connection and try again.',
+      );
     } on SocketException {
-      throw const ApiException(ApiErrorKind.offline,
-          "Can't reach the Spentr server. Check your connection and try again.");
+      throw const ApiException(
+        ApiErrorKind.offline,
+        "Can't reach the Spentr server. Check your connection and try again.",
+      );
     } on http.ClientException {
-      throw const ApiException(ApiErrorKind.offline,
-          "Can't reach the Spentr server. Check your connection and try again.");
+      throw const ApiException(
+        ApiErrorKind.offline,
+        "Can't reach the Spentr server. Check your connection and try again.",
+      );
     }
 
     final decoded = _decode(response.body);
@@ -120,23 +148,32 @@ class HttpSpentrApi implements SpentrApi {
           });
         }
         return ApiException(
-            ApiErrorKind.validation,
-            errors.values.isNotEmpty
-                ? errors.values.first
-                : 'Check the details and try again.',
-            fieldErrors: errors);
+          ApiErrorKind.validation,
+          errors.values.isNotEmpty
+              ? errors.values.first
+              : 'Check the details and try again.',
+          fieldErrors: errors,
+        );
       case 401:
-        return ApiException(ApiErrorKind.unauthorized,
-            title ?? 'Your session has ended. Please sign in again.');
+        return ApiException(
+          ApiErrorKind.unauthorized,
+          title ?? 'Your session has ended. Please sign in again.',
+        );
       case 409:
-        return ApiException(ApiErrorKind.conflict,
-            title ?? 'An account with this email already exists.');
+        return ApiException(
+          ApiErrorKind.conflict,
+          title ?? 'An account with this email already exists.',
+        );
       case 429:
-        return const ApiException(ApiErrorKind.rateLimited,
-            'Too many attempts. Wait a minute and try again.');
+        return const ApiException(
+          ApiErrorKind.rateLimited,
+          'Too many attempts. Wait a minute and try again.',
+        );
       default:
-        return const ApiException(ApiErrorKind.server,
-            'The Spentr server had a problem. Please try again later.');
+        return const ApiException(
+          ApiErrorKind.server,
+          'The Spentr server had a problem. Please try again later.',
+        );
     }
   }
 
@@ -145,15 +182,16 @@ class HttpSpentrApi implements SpentrApi {
     return AuthSession(
       token: json['token'] as String,
       expiresAt: DateTime.fromMillisecondsSinceEpoch(
-          (json['expiresAt'] as num).toInt(),
-          isUtc: true),
+        (json['expiresAt'] as num).toInt(),
+        isUtc: true,
+      ),
       user: User(id: user['id'] as String, email: user['email'] as String),
     );
   }
 
   static RemoteSettings _settings(Map<String, Object?> json) => RemoteSettings(
-        hourlyRate: (json['hourlyRate'] as num).toDouble(),
-        currencyCode: json['currencyCode'] as String,
-        updatedAt: (json['updatedAt'] as num).toInt(),
-      );
+    hourlyRate: (json['hourlyRate'] as num).toDouble(),
+    currencyCode: json['currencyCode'] as String,
+    updatedAt: (json['updatedAt'] as num).toInt(),
+  );
 }

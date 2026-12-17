@@ -24,8 +24,9 @@ PeriodEarnings periodEarnings({
   required DateTime now,
 }) {
   final today = _dateOnly(now);
-  final weekStart =
-      today.subtract(Duration(days: today.weekday - DateTime.monday));
+  final weekStart = today.subtract(
+    Duration(days: today.weekday - DateTime.monday),
+  );
   final monthStart = DateTime(today.year, today.month);
   var todayTotal = 0.0;
   var weekTotal = 0.0;

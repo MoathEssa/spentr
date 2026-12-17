@@ -27,7 +27,10 @@ class FakeShiftRepository implements ShiftRepository {
   Future<Shift> insert(Shift shift) async {
     if (failWrites) throw Exception('Simulated write failure');
     final saved = shift.copyWith(
-        id: nextId++, serverId: shift.serverId ?? newUuid(), isSynced: false);
+      id: nextId++,
+      serverId: shift.serverId ?? newUuid(),
+      isSynced: false,
+    );
     records.add(saved);
     return saved;
   }
@@ -46,7 +49,10 @@ class FakeShiftRepository implements ShiftRepository {
     final index = records.indexWhere((s) => s.id == id && !s.isDeleted);
     if (index == -1) throw StateError('Missing record');
     records[index] = records[index].copyWith(
-        isDeleted: true, isSynced: false, updatedAt: DateTime.now().toUtc());
+      isDeleted: true,
+      isSynced: false,
+      updatedAt: DateTime.now().toUtc(),
+    );
   }
 
   @override
@@ -55,8 +61,9 @@ class FakeShiftRepository implements ShiftRepository {
 
   @override
   Future<void> markSynced(Shift sent, Shift stored) async {
-    final index = records
-        .indexWhere((s) => s.id == sent.id && s.updatedAt == sent.updatedAt);
+    final index = records.indexWhere(
+      (s) => s.id == sent.id && s.updatedAt == sent.updatedAt,
+    );
     if (index == -1) return; // Edited again while the push was in flight.
     final serverWon = stored.updatedAt.isAfter(sent.updatedAt);
     records[index] = serverWon

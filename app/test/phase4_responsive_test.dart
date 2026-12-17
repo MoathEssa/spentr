@@ -25,10 +25,14 @@ void _viewport(WidgetTester tester, Size size, double scale) {
 Future<void> _reveal(WidgetTester tester, Finder target) async {
   if (target.evaluate().isEmpty) {
     final list = find.byType(ListView).first;
-    await tester.scrollUntilVisible(target, 160,
-        scrollable:
-            find.descendant(of: list, matching: find.byType(Scrollable)).first,
-        maxScrolls: 30);
+    await tester.scrollUntilVisible(
+      target,
+      160,
+      scrollable: find
+          .descendant(of: list, matching: find.byType(Scrollable))
+          .first,
+      maxScrolls: 30,
+    );
   }
   await tester.ensureVisible(target);
   await tester.pumpAndSettle();
@@ -48,24 +52,32 @@ void main() {
   };
   for (final entry in sizes.entries) {
     for (final scale in [1.0, 1.3]) {
-      testWidgets('${entry.key}, text x$scale: main UI paths do not overflow',
-          (tester) async {
+      testWidgets('${entry.key}, text x$scale: main UI paths do not overflow', (
+        tester,
+      ) async {
         _viewport(tester, entry.value, scale);
         final repo = FakeShiftRepository();
         final now = DateTime.now();
         final start = DateTime(now.year, now.month, now.day, 9);
         const note = 'A long note for checking the responsive shift layout';
-        await repo.insert(Shift(
+        await repo.insert(
+          Shift(
             start: start,
             end: start.add(const Duration(hours: 2)),
             durationMs: const Duration(hours: 2).inMilliseconds,
             note: note,
             tags: const ['A client with a long name', 'A long project label'],
-            updatedAt: start));
-        await tester.pumpWidget(testApp(
+            updatedAt: start,
+          ),
+        );
+        await tester.pumpWidget(
+          testApp(
             shiftRepository: repo,
-            settingsStore:
-                MemorySettingsStore(const AppSettings(hourlyRate: 75))));
+            settingsStore: MemorySettingsStore(
+              const AppSettings(hourlyRate: 75),
+            ),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'Sign in');
         await signIn(tester);
@@ -77,7 +89,9 @@ void main() {
           expect(tester.takeException(), isNull, reason: 'Home scrolled');
         }
         await _tap(
-            tester, find.widgetWithText(NavigationDestination, 'History'));
+          tester,
+          find.widgetWithText(NavigationDestination, 'History'),
+        );
         expect(tester.takeException(), isNull, reason: 'History');
         await _tap(tester, find.text(note));
         expect(tester.takeException(), isNull, reason: 'Shift details');
@@ -93,11 +107,15 @@ void main() {
         expect(tester.takeException(), isNull, reason: 'Filters');
         await _tap(tester, find.text('Apply filters'));
         await _tap(
-            tester, find.widgetWithText(NavigationDestination, 'Statistics'));
+          tester,
+          find.widgetWithText(NavigationDestination, 'Statistics'),
+        );
         expect(find.text('Not completed'), findsOneWidget);
         expect(tester.takeException(), isNull, reason: 'Statistics');
         await _tap(
-            tester, find.widgetWithText(NavigationDestination, 'Settings'));
+          tester,
+          find.widgetWithText(NavigationDestination, 'Settings'),
+        );
         expect(tester.takeException(), isNull, reason: 'Settings');
         await _tap(tester, find.text('Hourly rate & currency'));
         await _reveal(tester, find.text('Save settings'));
@@ -111,8 +129,9 @@ void main() {
     }
   }
 
-  testWidgets('small phone with larger text can show an empty History',
-      (tester) async {
+  testWidgets('small phone with larger text can show an empty History', (
+    tester,
+  ) async {
     _viewport(tester, const Size(360, 640), 1.3);
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
@@ -131,8 +150,9 @@ void main() {
     'App lock': LockScreen(),
   };
   for (final entry in optionalScreens.entries) {
-    testWidgets('${entry.key} is clearly not completed, without fake success',
-        (tester) async {
+    testWidgets('${entry.key} is clearly not completed, without fake success', (
+      tester,
+    ) async {
       _viewport(tester, const Size(360, 640), 1.3);
       await tester.pumpWidget(MaterialApp(home: entry.value));
       await tester.pumpAndSettle();

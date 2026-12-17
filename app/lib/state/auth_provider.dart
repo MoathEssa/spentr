@@ -11,12 +11,10 @@ import '../data/remote/token_store.dart';
 /// syncs once the server can be reached.
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
-    required SpentrApi api,
-    required TokenStore tokens,
+    required this._api,
+    required this._tokens,
     DateTime Function()? now,
-  })  : _api = api,
-        _tokens = tokens,
-        _now = now ?? DateTime.now;
+  }) : _now = now ?? DateTime.now;
 
   final SpentrApi _api;
   final TokenStore _tokens;

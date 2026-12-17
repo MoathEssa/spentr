@@ -58,8 +58,9 @@ class _FilterSheetState extends State<_FilterSheet> {
     final theme = Theme.of(context);
     return SafeArea(
       child: ConstrainedBox(
-        constraints:
-            BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+        ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(
@@ -77,9 +78,11 @@ class _FilterSheetState extends State<_FilterSheet> {
                       key: const Key('filter-date-range'),
                       onPressed: _pickRange,
                       icon: const Icon(Icons.date_range),
-                      label: Text(_range == null
-                          ? 'Any date'
-                          : '${shortDate(_range!.start)} – ${shortDate(_range!.end)}'),
+                      label: Text(
+                        _range == null
+                            ? 'Any date'
+                            : '${shortDate(_range!.start)} – ${shortDate(_range!.end)}',
+                      ),
                     ),
                   ),
                   if (_range != null)
@@ -94,9 +97,12 @@ class _FilterSheetState extends State<_FilterSheet> {
               Text('Client / project', style: theme.textTheme.titleSmall),
               const SizedBox(height: 8),
               if (widget.availableTags.isEmpty)
-                Text('No tags yet. Add tags when you save a shift.',
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant))
+                Text(
+                  'No tags yet. Add tags when you save a shift.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                )
               else
                 Wrap(
                   spacing: 8,
@@ -107,7 +113,8 @@ class _FilterSheetState extends State<_FilterSheet> {
                         label: Text(tag),
                         selected: _tags.contains(tag),
                         onSelected: (on) => setState(
-                            () => on ? _tags.add(tag) : _tags.remove(tag)),
+                          () => on ? _tags.add(tag) : _tags.remove(tag),
+                        ),
                       ),
                   ],
                 ),
@@ -142,7 +149,9 @@ class _FilterSheetState extends State<_FilterSheet> {
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => Navigator.pop(
-                    context, ShiftFilter(query: widget.current.query)),
+                  context,
+                  ShiftFilter(query: widget.current.query),
+                ),
                 child: const Text('Reset'),
               ),
             ],

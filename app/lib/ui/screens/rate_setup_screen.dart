@@ -35,9 +35,9 @@ class RateSetupScreen extends StatelessWidget {
           onSubmit: (rate, currency) async {
             final navigator = Navigator.of(context);
             final saved = await context.read<SettingsProvider>().saveRate(
-                  hourlyRate: rate,
-                  currencyCode: currency,
-                );
+              hourlyRate: rate,
+              currencyCode: currency,
+            );
             if (!context.mounted || !saved) return;
             navigator.pushNamedAndRemoveUntil(AppRoutes.home, (_) => false);
           },

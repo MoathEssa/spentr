@@ -56,7 +56,9 @@ void main() {
       expect(restarted.session!.isRunning, isTrue);
       expect(restarted.session!.start, nine);
       expect(
-          restarted.worked, const Duration(hours: 1, minutes: 23, seconds: 45));
+        restarted.worked,
+        const Duration(hours: 1, minutes: 23, seconds: 45),
+      );
     });
 
     test('a paused shift stays paused, then continues', () async {
@@ -82,7 +84,10 @@ void main() {
       final first = await phone.launch();
       await first.start();
       await first.updateDetails(
-          note: 'Homepage', client: 'Acme', project: 'Website');
+        note: 'Homepage',
+        client: 'Acme',
+        project: 'Website',
+      );
 
       final restored = (await phone.launch()).session!;
       expect(restored.id, first.session!.id);
@@ -150,10 +155,11 @@ void main() {
 
     test('client and project become tags; commas separate tags', () {
       ActiveSession session(String client, String project) => ActiveSession(
-          start: nine,
-          status: SessionStatus.paused,
-          client: client,
-          project: project);
+        start: nine,
+        status: SessionStatus.paused,
+        client: client,
+        project: project,
+      );
       expect(session(' Acme ', 'Website').tags, ['Acme', 'Website']);
       expect(session('', 'Website').tags, ['Website']);
       expect(session('Acme, VIP', 'Acme').tags, ['Acme', 'VIP']);
@@ -179,33 +185,38 @@ void main() {
   });
 
   group('finish and cancel', () {
-    test('finish saves worked time, note and tags, and clears the session',
-        () async {
-      final phone = Phone();
-      final provider = await phone.launch();
-      await provider.start();
-      await provider.updateDetails(
-          note: ' Homepage ', client: 'Acme', project: 'Website');
-      phone.wait(const Duration(hours: 1));
-      await provider.pause();
-      phone.wait(const Duration(minutes: 30));
-      var syncs = 0;
-      phone.shifts.onLocalChange = () => syncs++;
+    test(
+      'finish saves worked time, note and tags, and clears the session',
+      () async {
+        final phone = Phone();
+        final provider = await phone.launch();
+        await provider.start();
+        await provider.updateDetails(
+          note: ' Homepage ',
+          client: 'Acme',
+          project: 'Website',
+        );
+        phone.wait(const Duration(hours: 1));
+        await provider.pause();
+        phone.wait(const Duration(minutes: 30));
+        var syncs = 0;
+        phone.shifts.onLocalChange = () => syncs++;
 
-      final saved = (await provider.finish())!;
-      expect(saved.start, nine.toUtc());
-      expect(saved.end, nine.add(const Duration(minutes: 90)).toUtc());
-      expect(saved.duration, const Duration(hours: 1));
-      expect(saved.note, 'Homepage');
-      expect(saved.tags, ['Acme', 'Website']);
-      expect(saved.isSynced, isFalse);
-      expect(syncs, 1); // ShiftProvider told the sync layer.
-      expect(provider.session, isNull);
-      expect(phone.memory.saved, isEmpty);
-      await pumpEventQueue();
-      expect(phone.notifications.shown, isNull);
-      expect((await phone.launch()).session, isNull);
-    });
+        final saved = (await provider.finish())!;
+        expect(saved.start, nine.toUtc());
+        expect(saved.end, nine.add(const Duration(minutes: 90)).toUtc());
+        expect(saved.duration, const Duration(hours: 1));
+        expect(saved.note, 'Homepage');
+        expect(saved.tags, ['Acme', 'Website']);
+        expect(saved.isSynced, isFalse);
+        expect(syncs, 1); // ShiftProvider told the sync layer.
+        expect(provider.session, isNull);
+        expect(phone.memory.saved, isEmpty);
+        await pumpEventQueue();
+        expect(phone.notifications.shown, isNull);
+        expect((await phone.launch()).session, isNull);
+      },
+    );
 
     test('cancel clears the session and saves no shift', () async {
       final phone = Phone();
@@ -231,8 +242,7 @@ void main() {
       expect(phone.repo.records, hasLength(1));
     });
 
-    test('switching account during finish leaves the other shift alone',
-        () async {
+    test('switching account during finish leaves the other shift alone', () async {
       final phone = Phone();
       final provider = await phone.launch(userId: 'user-2');
       await provider.start();
@@ -294,45 +304,53 @@ void main() {
       expect(phone.notifications.shown!.isRunning, isTrue);
     });
 
-    test('Pause and Continue change the stored session; the app reads it',
-        () async {
-      final phone = Phone();
-      final provider = await phone.launch();
-      await provider.start();
-      Future<void> tap(String action) => applyNotificationAction(
+    test(
+      'Pause and Continue change the stored session; the app reads it',
+      () async {
+        final phone = Phone();
+        final provider = await phone.launch();
+        await provider.start();
+        Future<void> tap(String action) => applyNotificationAction(
           actionId: action,
           userId: user,
           store: phone.store,
           notifications: phone.notifications,
-          now: phone.now);
+          now: phone.now,
+        );
 
-      phone.wait(const Duration(minutes: 20));
-      await tap('pause');
-      phone.wait(const Duration(hours: 1));
-      await provider.refresh();
-      expect(provider.session!.isRunning, isFalse);
-      expect(provider.worked, const Duration(minutes: 20));
+        phone.wait(const Duration(minutes: 20));
+        await tap('pause');
+        phone.wait(const Duration(hours: 1));
+        await provider.refresh();
+        expect(provider.session!.isRunning, isFalse);
+        expect(provider.worked, const Duration(minutes: 20));
 
-      await tap('continue');
-      phone.wait(const Duration(minutes: 10));
-      // The app was killed meanwhile.
-      expect((await phone.launch()).worked, const Duration(minutes: 30));
-    });
+        await tap('continue');
+        phone.wait(const Duration(minutes: 10));
+        // The app was killed meanwhile.
+        expect((await phone.launch()).worked, const Duration(minutes: 30));
+      },
+    );
 
-    test('an action after the shift was closed only removes the notification',
-        () async {
-      final phone = Phone();
-      phone.notifications.shown =
-          ActiveSession(start: nine, status: SessionStatus.paused);
-      await applyNotificationAction(
+    test(
+      'an action after the shift was closed only removes the notification',
+      () async {
+        final phone = Phone();
+        phone.notifications.shown = ActiveSession(
+          start: nine,
+          status: SessionStatus.paused,
+        );
+        await applyNotificationAction(
           actionId: 'continue',
           userId: user,
           store: phone.store,
           notifications: phone.notifications,
-          now: nine);
-      expect(phone.notifications.shown, isNull);
-      expect(phone.memory.saved, isEmpty);
-    });
+          now: nine,
+        );
+        expect(phone.notifications.shown, isNull);
+        expect(phone.memory.saved, isEmpty);
+      },
+    );
   });
 
   group('screens', () {
@@ -349,24 +367,29 @@ void main() {
       final auth = AuthProvider(api: api, tokens: tokens);
       await auth.restore();
       addTearDown(auth.dispose);
-      await tester.pumpWidget(testApp(
-        api: api,
-        authProvider: auth,
-        sessionStore: store,
-        notifications: notifications,
-        shiftRepository: repo,
-      ));
+      await tester.pumpWidget(
+        testApp(
+          api: api,
+          authProvider: auth,
+          sessionStore: store,
+          notifications: notifications,
+          shiftRepository: repo,
+        ),
+      );
       await tester.pumpAndSettle();
     }
 
-    Future<void> restartApp(WidgetTester tester,
-        {required MemorySessionStore store}) async {
+    Future<void> restartApp(
+      WidgetTester tester, {
+      required MemorySessionStore store,
+    }) async {
       await tester.pumpWidget(const SizedBox.shrink());
       await openApp(tester, store: store);
     }
 
-    testWidgets('Home offers Start shift and no Resume when nothing is open',
-        (tester) async {
+    testWidgets('Home offers Start shift and no Resume when nothing is open', (
+      tester,
+    ) async {
       await tester.pumpWidget(testApp());
       await tester.pumpAndSettle();
       await signIn(tester);
@@ -374,38 +397,50 @@ void main() {
       expect(find.textContaining('Resume shift'), findsNothing);
     });
 
-    testWidgets('after a restart Home resumes the same shift with its details',
-        (tester) async {
-      final store = MemorySessionStore();
-      await openApp(tester, store: store);
-      await tester.tap(find.text('Start shift'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('timer-client')), 'Acme');
-      await tester.ensureVisible(find.byKey(const Key('timer-project')));
-      await tester.enterText(find.byKey(const Key('timer-project')), 'Website');
-      await tester.ensureVisible(find.byKey(const Key('timer-note')));
-      await tester.enterText(find.byKey(const Key('timer-note')), 'Homepage');
-      await tester.tap(find.text('Pause shift'));
-      await tester.pumpAndSettle();
-      // Make the paused time recognisable.
-      final userId = store.saved.keys.single;
-      store.saved[userId]!['accumulatedMs'] =
-          const Duration(hours: 1, minutes: 23, seconds: 45).inMilliseconds;
+    testWidgets(
+      'after a restart Home resumes the same shift with its details',
+      (tester) async {
+        final store = MemorySessionStore();
+        await openApp(tester, store: store);
+        await tester.tap(find.text('Start shift'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('timer-client')), 'Acme');
+        await tester.ensureVisible(find.byKey(const Key('timer-project')));
+        await tester.enterText(
+          find.byKey(const Key('timer-project')),
+          'Website',
+        );
+        await tester.ensureVisible(find.byKey(const Key('timer-note')));
+        await tester.enterText(find.byKey(const Key('timer-note')), 'Homepage');
+        await tester.tap(find.text('Pause shift'));
+        await tester.pumpAndSettle();
+        // Make the paused time recognisable.
+        final userId = store.saved.keys.single;
+        store.saved[userId]!['accumulatedMs'] = const Duration(
+          hours: 1,
+          minutes: 23,
+          seconds: 45,
+        ).inMilliseconds;
 
-      await restartApp(tester, store: store);
-      expect(find.text('Start shift'), findsNothing);
-      await tester.tap(find.text('Resume shift · 01:23:45'));
-      await tester.pumpAndSettle();
-      expect(find.text('Paused'), findsOneWidget);
-      expect(find.text('01:23:45'), findsOneWidget);
-      expect(find.text('Acme'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Homepage'), 100,
-          scrollable: find.byType(Scrollable).first);
-      expect(find.text('Website'), findsOneWidget);
-    });
+        await restartApp(tester, store: store);
+        expect(find.text('Start shift'), findsNothing);
+        await tester.tap(find.text('Resume shift · 01:23:45'));
+        await tester.pumpAndSettle();
+        expect(find.text('Paused'), findsOneWidget);
+        expect(find.text('01:23:45'), findsOneWidget);
+        expect(find.text('Acme'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Homepage'),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Website'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Back keeps the shift open; Cancel brings Start shift back',
-        (tester) async {
+    testWidgets('Back keeps the shift open; Cancel brings Start shift back', (
+      tester,
+    ) async {
       final store = MemorySessionStore();
       final repo = FakeShiftRepository();
       await openApp(tester, store: store, repo: repo);
@@ -424,11 +459,15 @@ void main() {
       expect(repo.records, isEmpty);
     });
 
-    testWidgets('without permission the timer says so and still works',
-        (tester) async {
+    testWidgets('without permission the timer says so and still works', (
+      tester,
+    ) async {
       final notifications = FakeNotificationService(allowed: false);
-      await openApp(tester,
-          store: MemorySessionStore(), notifications: notifications);
+      await openApp(
+        tester,
+        store: MemorySessionStore(),
+        notifications: notifications,
+      );
       await tester.tap(find.text('Start shift'));
       await tester.pumpAndSettle();
       expect(find.text('Notifications are off'), findsOneWidget);
@@ -446,33 +485,39 @@ void main() {
       expect(notifications.shown, isNotNull);
     });
 
-    testWidgets('Open timer shows the open shift once, and nothing when closed',
-        (tester) async {
-      final notifications = FakeNotificationService();
-      await openApp(tester,
-          store: MemorySessionStore(), notifications: notifications);
-      notifications.openTimer!();
-      await tester.pumpAndSettle();
-      expect(find.text('Current shift'), findsNothing);
+    testWidgets(
+      'Open timer shows the open shift once, and nothing when closed',
+      (tester) async {
+        final notifications = FakeNotificationService();
+        await openApp(
+          tester,
+          store: MemorySessionStore(),
+          notifications: notifications,
+        );
+        notifications.openTimer!();
+        await tester.pumpAndSettle();
+        expect(find.text('Current shift'), findsNothing);
 
-      await tester.tap(find.text('Start shift'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Finish shift'));
-      await tester.pumpAndSettle();
-      notifications.openTimer!(); // Closes the dialog, stays on the timer.
-      await tester.pumpAndSettle();
-      expect(find.text('Ready to finish?'), findsNothing);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text('Your time, valued.'), findsOneWidget);
+        await tester.tap(find.text('Start shift'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Finish shift'));
+        await tester.pumpAndSettle();
+        notifications.openTimer!(); // Closes the dialog, stays on the timer.
+        await tester.pumpAndSettle();
+        expect(find.text('Ready to finish?'), findsNothing);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Your time, valued.'), findsOneWidget);
 
-      notifications.openTimer!();
-      await tester.pumpAndSettle();
-      expect(find.text('Current shift'), findsOneWidget);
-    });
+        notifications.openTimer!();
+        await tester.pumpAndSettle();
+        expect(find.text('Current shift'), findsOneWidget);
+      },
+    );
 
-    testWidgets('the timer fits a 360x640 phone with the keyboard open',
-        (tester) async {
+    testWidgets('the timer fits a 360x640 phone with the keyboard open', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

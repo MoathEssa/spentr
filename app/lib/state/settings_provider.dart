@@ -115,45 +115,53 @@ class SettingsProvider extends ChangeNotifier {
   /// Adopts the rate and currency stored on the server (a newer change
   /// from another device, or this account's rate after signing in).
   Future<void> applyRemoteRate(RemoteSettings remote) => _enqueue(() async {
-        if (!remote.hourlyRate.isFinite || remote.hourlyRate <= 0) return;
-        await _persist(_settings.copyWith(
-          hourlyRate: remote.hourlyRate,
-          currencyCode: isSupportedCurrency(remote.currencyCode)
-              ? remote.currencyCode
-              : _settings.currencyCode,
-          rateUpdatedAt: remote.updatedAt,
-          rateSynced: true,
-        ));
-      });
+    if (!remote.hourlyRate.isFinite || remote.hourlyRate <= 0) return;
+    await _persist(
+      _settings.copyWith(
+        hourlyRate: remote.hourlyRate,
+        currencyCode: isSupportedCurrency(remote.currencyCode)
+            ? remote.currencyCode
+            : _settings.currencyCode,
+        rateUpdatedAt: remote.updatedAt,
+        rateSynced: true,
+      ),
+    );
+  });
 
   /// The server confirmed the rate saved at [updatedAt]. A newer local
   /// change made in the meantime stays pending.
   Future<void> markRateSynced(int updatedAt) => _enqueue(() async {
-        if (_settings.rateUpdatedAt != updatedAt) return;
-        await _persist(_settings.copyWith(rateSynced: true));
-      });
+    if (_settings.rateUpdatedAt != updatedAt) return;
+    await _persist(_settings.copyWith(rateSynced: true));
+  });
 
   /// Marks the rate as needing a push, e.g. a rate set before sign-in that
   /// the account does not have yet.
   Future<void> markRatePending() => _enqueue(() async {
-        if (!_settings.hasRate) return;
-        await _persist(_settings.copyWith(
-          rateSynced: false,
-          rateUpdatedAt: _settings.rateUpdatedAt > 0
-              ? _settings.rateUpdatedAt
-              : DateTime.now().toUtc().millisecondsSinceEpoch,
-        ));
-      });
+    if (!_settings.hasRate) return;
+    await _persist(
+      _settings.copyWith(
+        rateSynced: false,
+        rateUpdatedAt: _settings.rateUpdatedAt > 0
+            ? _settings.rateUpdatedAt
+            : DateTime.now().toUtc().millisecondsSinceEpoch,
+      ),
+    );
+  });
 
   Future<void> recordSync(DateTime at) =>
       _enqueue(() => _persist(_settings.copyWith(lastSyncAt: at.toUtc())));
 
   /// After sign-out: the next account must not inherit this rate.
-  Future<void> clearAccountSettings() => _enqueue(() => _persist(AppSettings(
+  Future<void> clearAccountSettings() => _enqueue(
+    () => _persist(
+      AppSettings(
         themeMode: _settings.themeMode,
         notificationsEnabled: _settings.notificationsEnabled,
         appLockEnabled: _settings.appLockEnabled,
-      )));
+      ),
+    ),
+  );
 
   Future<void> _persist(AppSettings next) async {
     try {

@@ -64,18 +64,19 @@ class AuthSession {
   bool isValidAt(DateTime now) => now.isBefore(expiresAt);
 
   Map<String, Object?> toJson() => {
-        'token': token,
-        'expiresAt': expiresAt.toUtc().millisecondsSinceEpoch,
-        'user': {'id': user.id, 'email': user.email},
-      };
+    'token': token,
+    'expiresAt': expiresAt.toUtc().millisecondsSinceEpoch,
+    'user': {'id': user.id, 'email': user.email},
+  };
 
   factory AuthSession.fromJson(Map<String, Object?> json) {
     final user = json['user'] as Map<String, Object?>;
     return AuthSession(
       token: json['token'] as String,
       expiresAt: DateTime.fromMillisecondsSinceEpoch(
-          (json['expiresAt'] as num).toInt(),
-          isUtc: true),
+        (json['expiresAt'] as num).toInt(),
+        isUtc: true,
+      ),
       user: User(id: user['id'] as String, email: user['email'] as String),
     );
   }

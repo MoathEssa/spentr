@@ -39,7 +39,8 @@ class _ShiftFormScreenState extends State<ShiftFormScreen> {
         ? DateTime.now()
         : DateTime(day.year, day.month, day.day, 10);
     _end = widget.shift?.end.toLocal() ?? defaultEnd;
-    _start = widget.shift?.start.toLocal() ??
+    _start =
+        widget.shift?.start.toLocal() ??
         _end.subtract(const Duration(hours: 1));
     _note = TextEditingController(text: widget.shift?.note ?? '');
     _tags = TextEditingController(text: widget.shift?.tags.join(', ') ?? '');
@@ -61,8 +62,10 @@ class _ShiftFormScreenState extends State<ShiftFormScreen> {
     if (!settings.hasRate) {
       return 'Worked: ${shiftDuration(worked)}. Set an hourly rate to see earnings.';
     }
-    final amount =
-        Shift.earningsFor(worked.inMilliseconds, settings.hourlyRate);
+    final amount = Shift.earningsFor(
+      worked.inMilliseconds,
+      settings.hourlyRate,
+    );
     final rate = formatMoney(settings.hourlyRate, settings.currencyCode);
     final earned = formatMoney(amount, settings.currencyCode);
     return '${shiftDuration(worked)} × $rate = $earned';
@@ -80,17 +83,25 @@ class _ShiftFormScreenState extends State<ShiftFormScreen> {
   Future<void> _pick(bool start) async {
     final old = start ? _start : _end;
     final date = await showDatePicker(
-        context: context,
-        initialDate: old,
-        firstDate: DateTime(2000),
-        lastDate: DateTime(2100, 12, 31));
+      context: context,
+      initialDate: old,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100, 12, 31),
+    );
     if (date == null || !mounted) return;
     final time = await showTimePicker(
-        context: context, initialTime: TimeOfDay.fromDateTime(old));
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(old),
+    );
     if (time == null || !mounted) return;
     setState(() {
-      final chosen =
-          DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      final chosen = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      );
       if (start) {
         _start = chosen;
       } else {
@@ -104,24 +115,28 @@ class _ShiftFormScreenState extends State<ShiftFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     final worked = _end.difference(_start) - _pause;
     if (!_end.isAfter(_start) || worked.isNegative) {
-      setState(() => _timeError =
-          'End must follow start and allow for the recorded pause.');
+      setState(
+        () => _timeError =
+            'End must follow start and allow for the recorded pause.',
+      );
       return;
     }
     final shift = Shift(
-        id: widget.shift?.id,
-        serverId: widget.shift?.serverId,
-        start: _start.toUtc(),
-        end: _end.toUtc(),
-        durationMs: worked.inMilliseconds,
-        note: _note.text.trim(),
-        tags: _split(_tags.text, ','),
-        links: _split(_links.text, RegExp(r'\r?\n')),
-        updatedAt: DateTime.now().toUtc());
+      id: widget.shift?.id,
+      serverId: widget.shift?.serverId,
+      start: _start.toUtc(),
+      end: _end.toUtc(),
+      durationMs: worked.inMilliseconds,
+      note: _note.text.trim(),
+      tags: _split(_tags.text, ','),
+      links: _split(_links.text, RegExp(r'\r?\n')),
+      updatedAt: DateTime.now().toUtc(),
+    );
     final saved = await context.read<ShiftProvider>().save(shift);
     if (!mounted || saved == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Shift saved on this device.')));
+      const SnackBar(content: Text('Shift saved on this device.')),
+    );
     Navigator.pop(context);
   }
 
@@ -133,91 +148,117 @@ class _ShiftFormScreenState extends State<ShiftFormScreen> {
     final worked = _end.difference(_start) - _pause;
     final earningsLine = _earningsLine(worked, settings);
     return PopScope(
-        canPop: !store.isSaving,
-        child: Scaffold(
-          appBar: AppBar(
-              title: Text(
-                  widget.shift == null ? 'Add manual shift' : 'Edit shift')),
-          body: Form(
-              key: _formKey,
-              child: ListView(padding: const EdgeInsets.all(24), children: [
-                const Text(
-                    'Start and end are required. Select a separate end date for overnight work.'),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                    key: ShiftFormScreen.startButtonKey,
-                    onPressed: busy ? null : () => _pick(true),
-                    icon: const Icon(Icons.event),
-                    label: Text('Start: ${shiftDateTime(_start)}')),
-                OutlinedButton.icon(
-                    key: ShiftFormScreen.endButtonKey,
-                    onPressed: busy ? null : () => _pick(false),
-                    icon: const Icon(Icons.event),
-                    label: Text('End: ${shiftDateTime(_end)}')),
-                if (_timeError != null)
-                  Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text(_timeError!,
-                          style: TextStyle(
-                              color: Theme.of(context).colorScheme.error))),
-                if (_pause > Duration.zero)
-                  Text('Recorded pause preserved: ${shiftDuration(_pause)}'),
-                const SizedBox(height: 16),
-                TextFormField(
-                    controller: _tags,
-                    enabled: !busy,
-                    decoration: const InputDecoration(
-                        labelText: 'Client / project tags',
-                        hintText: 'Acme, Website',
-                        border: OutlineInputBorder())),
-                const SizedBox(height: 16),
-                TextFormField(
-                    key: ShiftFormScreen.noteFieldKey,
-                    controller: _note,
-                    enabled: !busy,
-                    minLines: 2,
-                    maxLines: 4,
-                    decoration: const InputDecoration(
-                        labelText: 'Note (optional)',
-                        border: OutlineInputBorder())),
-                const SizedBox(height: 16),
-                TextFormField(
-                    controller: _links,
-                    enabled: !busy,
-                    minLines: 2,
-                    maxLines: 4,
-                    keyboardType: TextInputType.multiline,
-                    decoration: const InputDecoration(
-                        labelText: 'Reference links (one per line)',
-                        hintText: 'https://github.com/example/project/pull/1',
-                        border: OutlineInputBorder()),
-                    validator: (value) {
-                      final invalid = _split(value ?? '', RegExp(r'\r?\n'))
-                          .any((url) => !Shift.isValidReference(url));
-                      return invalid
-                          ? 'Use a full http/https URL on each line.'
-                          : null;
-                    }),
-                const SizedBox(height: 20),
-                Text(earningsLine),
-                if (store.errorMessage != null)
-                  Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(store.errorMessage!,
-                          style: TextStyle(
-                              color: Theme.of(context).colorScheme.error))),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                    key: ShiftFormScreen.saveButtonKey,
-                    onPressed: busy ? null : _save,
-                    icon: store.isSaving
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.save_outlined),
-                    label: Text(store.isSaving ? 'Saving...' : 'Save shift')),
-              ])),
-        ));
+      canPop: !store.isSaving,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.shift == null ? 'Add manual shift' : 'Edit shift'),
+        ),
+        body: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              const Text(
+                'Start and end are required. Select a separate end date for overnight work.',
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                key: ShiftFormScreen.startButtonKey,
+                onPressed: busy ? null : () => _pick(true),
+                icon: const Icon(Icons.event),
+                label: Text('Start: ${shiftDateTime(_start)}'),
+              ),
+              OutlinedButton.icon(
+                key: ShiftFormScreen.endButtonKey,
+                onPressed: busy ? null : () => _pick(false),
+                icon: const Icon(Icons.event),
+                label: Text('End: ${shiftDateTime(_end)}'),
+              ),
+              if (_timeError != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    _timeError!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+              if (_pause > Duration.zero)
+                Text('Recorded pause preserved: ${shiftDuration(_pause)}'),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _tags,
+                enabled: !busy,
+                decoration: const InputDecoration(
+                  labelText: 'Client / project tags',
+                  hintText: 'Acme, Website',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: ShiftFormScreen.noteFieldKey,
+                controller: _note,
+                enabled: !busy,
+                minLines: 2,
+                maxLines: 4,
+                decoration: const InputDecoration(
+                  labelText: 'Note (optional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _links,
+                enabled: !busy,
+                minLines: 2,
+                maxLines: 4,
+                keyboardType: TextInputType.multiline,
+                decoration: const InputDecoration(
+                  labelText: 'Reference links (one per line)',
+                  hintText: 'https://github.com/example/project/pull/1',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  final invalid = _split(
+                    value ?? '',
+                    RegExp(r'\r?\n'),
+                  ).any((url) => !Shift.isValidReference(url));
+                  return invalid
+                      ? 'Use a full http/https URL on each line.'
+                      : null;
+                },
+              ),
+              const SizedBox(height: 20),
+              Text(earningsLine),
+              if (store.errorMessage != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    store.errorMessage!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                key: ShiftFormScreen.saveButtonKey,
+                onPressed: busy ? null : _save,
+                icon: store.isSaving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save_outlined),
+                label: Text(store.isSaving ? 'Saving...' : 'Save shift'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

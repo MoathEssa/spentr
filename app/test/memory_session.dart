@@ -45,8 +45,7 @@ class FakeNotificationService implements NotificationService {
   Future<void> start({
     required VoidCallback onOpenTimer,
     required VoidCallback onSessionChanged,
-  }) async =>
-      openTimer = onOpenTimer;
+  }) async => openTimer = onOpenTimer;
 
   @override
   Future<void> requestPermissionOnce() async => permissionRequests++;

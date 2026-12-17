@@ -90,28 +90,27 @@ class ActiveSession {
     String? note,
     String? client,
     String? project,
-  }) =>
-      ActiveSession(
-        id: id,
-        start: start,
-        status: status,
-        accumulatedMs: accumulatedMs,
-        segmentStart: segmentStart,
-        note: note ?? this.note,
-        client: client ?? this.client,
-        project: project ?? this.project,
-      );
+  }) => ActiveSession(
+    id: id,
+    start: start,
+    status: status,
+    accumulatedMs: accumulatedMs,
+    segmentStart: segmentStart,
+    note: note ?? this.note,
+    client: client ?? this.client,
+    project: project ?? this.project,
+  );
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'start': start.millisecondsSinceEpoch,
-        'status': status.name,
-        'accumulatedMs': accumulatedMs,
-        'segmentStart': segmentStart?.millisecondsSinceEpoch,
-        'note': note,
-        'client': client,
-        'project': project,
-      };
+    'id': id,
+    'start': start.millisecondsSinceEpoch,
+    'status': status.name,
+    'accumulatedMs': accumulatedMs,
+    'segmentStart': segmentStart?.millisecondsSinceEpoch,
+    'note': note,
+    'client': client,
+    'project': project,
+  };
 
   factory ActiveSession.fromJson(Map<String, Object?> json) {
     final segmentStart = json['segmentStart'] as int?;

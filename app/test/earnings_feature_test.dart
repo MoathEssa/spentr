@@ -48,7 +48,9 @@ void main() {
         'Hourly rate must be greater than zero.',
       );
       expect(
-          RateInput.validate('-5'), 'Hourly rate must be greater than zero.');
+        RateInput.validate('-5'),
+        'Hourly rate must be greater than zero.',
+      );
       expect(
         RateInput.validate('abc'),
         'Enter a valid hourly rate, such as 75.00.',
@@ -76,24 +78,30 @@ void main() {
       expect(RateInput.tryParse('0.01'), 0.01);
     });
 
-    test('formats every amount as currency code, grouping, and two decimals',
-        () {
-      expect(formatMoney(0, 'SAR'), 'SAR 0.00');
-      expect(formatMoney(37.5, 'SAR'), 'SAR 37.50');
-      expect(formatMoney(150, 'SAR'), 'SAR 150.00');
-      expect(formatMoney(4725, 'SAR'), 'SAR 4,725.00');
-      expect(formatMoney(1234567.8, 'USD'), 'USD 1,234,567.80');
-      expect(formatMoney(double.nan, 'SAR'), 'SAR —');
-    });
+    test(
+      'formats every amount as currency code, grouping, and two decimals',
+      () {
+        expect(formatMoney(0, 'SAR'), 'SAR 0.00');
+        expect(formatMoney(37.5, 'SAR'), 'SAR 37.50');
+        expect(formatMoney(150, 'SAR'), 'SAR 150.00');
+        expect(formatMoney(4725, 'SAR'), 'SAR 4,725.00');
+        expect(formatMoney(1234567.8, 'USD'), 'USD 1,234,567.80');
+        expect(formatMoney(double.nan, 'SAR'), 'SAR —');
+      },
+    );
   });
 
   group('earnings math', () {
     test('uses worked milliseconds and excludes paused time', () {
       expect(Shift.earningsFor(Duration.millisecondsPerHour, 75), 75);
-      expect(Shift.earningsFor(const Duration(minutes: 30).inMilliseconds, 75),
-          37.5);
-      expect(Shift.earningsFor(const Duration(minutes: 90).inMilliseconds, 80),
-          120);
+      expect(
+        Shift.earningsFor(const Duration(minutes: 30).inMilliseconds, 75),
+        37.5,
+      );
+      expect(
+        Shift.earningsFor(const Duration(minutes: 90).inMilliseconds, 80),
+        120,
+      );
       expect(Shift.earningsFor(0, 75), 0);
       expect(Shift.earningsFor(1, 3600000), closeTo(1, 0.000000001));
 
@@ -230,61 +238,70 @@ void main() {
       expect(totals.allTime, 20);
     });
 
-    test('editing and deleting shifts changes totals without storing money',
-        () async {
-      final repo = FakeShiftRepository();
-      final store = ShiftProvider(repo);
-      final start = DateTime(2026, 11, 14, 9);
-      final saved = (await store.save(workedShift(
-        start: start,
-        window: const Duration(hours: 3),
-        worked: const Duration(hours: 2, minutes: 30),
-        note: 'Website redesign',
-      )))!;
-      final stored = Map<String, Object?>.from(repo.records.single.toMap());
-      expect(saved.earnings(75), 187.5);
-      expect(saved.earnings(100), 250);
-      expect(repo.records.single.toMap(), stored);
+    test(
+      'editing and deleting shifts changes totals without storing money',
+      () async {
+        final repo = FakeShiftRepository();
+        final store = ShiftProvider(repo);
+        final start = DateTime(2026, 11, 14, 9);
+        final saved = (await store.save(
+          workedShift(
+            start: start,
+            window: const Duration(hours: 3),
+            worked: const Duration(hours: 2, minutes: 30),
+            note: 'Website redesign',
+          ),
+        ))!;
+        final stored = Map<String, Object?>.from(repo.records.single.toMap());
+        expect(saved.earnings(75), 187.5);
+        expect(saved.earnings(100), 250);
+        expect(repo.records.single.toMap(), stored);
 
-      await store.save(saved.copyWith(
-        durationMs: const Duration(hours: 1).inMilliseconds,
-      ));
-      expect(store.shifts.single.earnings(75), 75);
-      expect(store.shifts.single.note, 'Website redesign');
-      expect(
-        periodEarnings(shifts: store.shifts, hourlyRate: 75, now: start)
-            .allTime,
-        75,
-      );
+        await store.save(
+          saved.copyWith(durationMs: const Duration(hours: 1).inMilliseconds),
+        );
+        expect(store.shifts.single.earnings(75), 75);
+        expect(store.shifts.single.note, 'Website redesign');
+        expect(
+          periodEarnings(
+            shifts: store.shifts,
+            hourlyRate: 75,
+            now: start,
+          ).allTime,
+          75,
+        );
 
-      expect(await store.delete(saved.id!), isTrue);
-      expect(store.shifts, isEmpty);
-      expect(
-        periodEarnings(shifts: store.shifts, hourlyRate: 75, now: start)
-            .allTime,
-        0,
-      );
-      expect(repo.records.single.isDeleted, isTrue);
-      expect(repo.records.single.note, 'Website redesign');
-      store.dispose();
-    });
+        expect(await store.delete(saved.id!), isTrue);
+        expect(store.shifts, isEmpty);
+        expect(
+          periodEarnings(
+            shifts: store.shifts,
+            hourlyRate: 75,
+            now: start,
+          ).allTime,
+          0,
+        );
+        expect(repo.records.single.isDeleted, isTrue);
+        expect(repo.records.single.note, 'Website redesign');
+        store.dispose();
+      },
+    );
   });
 
   group('settings persistence', () {
     test('a new provider reads the rate saved by the previous one', () async {
-      final store = MemorySettingsStore(const AppSettings(
-        hourlyRate: 10,
-        currencyCode: 'EUR',
-        themeMode: ThemeMode.dark,
-        notificationsEnabled: false,
-        appLockEnabled: true,
-      ));
+      final store = MemorySettingsStore(
+        const AppSettings(
+          hourlyRate: 10,
+          currencyCode: 'EUR',
+          themeMode: ThemeMode.dark,
+          notificationsEnabled: false,
+          appLockEnabled: true,
+        ),
+      );
       final first = SettingsProvider(store);
       await first.load();
-      expect(
-        await first.saveRate(hourlyRate: 12, currencyCode: 'USD'),
-        isTrue,
-      );
+      expect(await first.saveRate(hourlyRate: 12, currencyCode: 'USD'), isTrue);
       first.dispose();
 
       final second = SettingsProvider(store);
@@ -298,44 +315,47 @@ void main() {
       second.dispose();
     });
 
-    test('invalid rates and failed writes leave the saved rate in place',
-        () async {
-      final store = MemorySettingsStore(
-        const AppSettings(hourlyRate: 10, currencyCode: 'SAR'),
-      );
-      final provider = SettingsProvider(store);
-      await provider.load();
-      expect(
-          await provider.saveRate(hourlyRate: 0, currencyCode: 'SAR'), isFalse);
-      expect(
-        await provider.saveRate(hourlyRate: -3, currencyCode: 'SAR'),
-        isFalse,
-      );
-      expect(
-        await provider.saveRate(
-          hourlyRate: double.nan,
-          currencyCode: 'SAR',
-        ),
-        isFalse,
-      );
-      expect(
-        await provider.saveRate(hourlyRate: 15, currencyCode: 'XXX'),
-        isFalse,
-      );
-      expect(provider.hourlyRate, 10);
-      expect(store.saves, 0);
+    test(
+      'invalid rates and failed writes leave the saved rate in place',
+      () async {
+        final store = MemorySettingsStore(
+          const AppSettings(hourlyRate: 10, currencyCode: 'SAR'),
+        );
+        final provider = SettingsProvider(store);
+        await provider.load();
+        expect(
+          await provider.saveRate(hourlyRate: 0, currencyCode: 'SAR'),
+          isFalse,
+        );
+        expect(
+          await provider.saveRate(hourlyRate: -3, currencyCode: 'SAR'),
+          isFalse,
+        );
+        expect(
+          await provider.saveRate(hourlyRate: double.nan, currencyCode: 'SAR'),
+          isFalse,
+        );
+        expect(
+          await provider.saveRate(hourlyRate: 15, currencyCode: 'XXX'),
+          isFalse,
+        );
+        expect(provider.hourlyRate, 10);
+        expect(store.saves, 0);
 
-      store.failSaves = true;
-      expect(
-        await provider.saveRate(hourlyRate: 20, currencyCode: 'USD'),
-        isFalse,
-      );
-      expect(provider.hourlyRate, 10);
-      expect(provider.currencyCode, 'SAR');
-      expect(
-          provider.errorMessage, 'Could not save your settings. Please retry.');
-      provider.dispose();
-    });
+        store.failSaves = true;
+        expect(
+          await provider.saveRate(hourlyRate: 20, currencyCode: 'USD'),
+          isFalse,
+        );
+        expect(provider.hourlyRate, 10);
+        expect(provider.currencyCode, 'SAR');
+        expect(
+          provider.errorMessage,
+          'Could not save your settings. Please retry.',
+        );
+        provider.dispose();
+      },
+    );
 
     test('a failed load keeps defaults and can be reported', () async {
       final store = MemorySettingsStore()..failLoads = true;
@@ -347,63 +367,74 @@ void main() {
       provider.dispose();
     });
 
-    test('shared preferences keeps the rate when the provider is recreated',
-        () async {
-      SharedPreferences.setMockInitialValues({});
-      final first = SettingsProvider(SharedPreferencesSettingsStore());
-      await first.load();
-      expect(first.hasRate, isFalse);
-      expect(
-        await first.saveRate(hourlyRate: 10.25, currencyCode: 'GBP'),
-        isTrue,
-      );
-      first.dispose();
+    test(
+      'shared preferences keeps the rate when the provider is recreated',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final first = SettingsProvider(SharedPreferencesSettingsStore());
+        await first.load();
+        expect(first.hasRate, isFalse);
+        expect(
+          await first.saveRate(hourlyRate: 10.25, currencyCode: 'GBP'),
+          isTrue,
+        );
+        first.dispose();
 
-      final second = SettingsProvider(SharedPreferencesSettingsStore());
-      await second.load();
-      expect(second.hourlyRate.toStringAsFixed(2), '10.25');
-      expect(second.currencyCode, 'GBP');
-      expect(second.themeMode, ThemeMode.system);
-      second.dispose();
-    });
+        final second = SettingsProvider(SharedPreferencesSettingsStore());
+        await second.load();
+        expect(second.hourlyRate.toStringAsFixed(2), '10.25');
+        expect(second.currencyCode, 'GBP');
+        expect(second.themeMode, ThemeMode.system);
+        second.dispose();
+      },
+    );
   });
 
   group('rate screens', () {
-    testWidgets('a new account opens Rate setup and an empty rate is rejected',
-        (tester) async {
-      await tester.pumpWidget(testApp(
-        shiftRepository: FakeShiftRepository(),
-        settingsStore: MemorySettingsStore(),
-      ));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('New to Spentr? Create an account'));
-      await tester.pumpAndSettle();
-      await fillSignUp(tester);
-      await tester.tap(find.text('Create account'));
-      await tester.pumpAndSettle();
-      expect(find.text('Set your hourly rate'), findsOneWidget);
-      // The account now exists, so there is no way back to the sign-up form.
-      expect(find.byTooltip('Back'), findsNothing);
+    testWidgets(
+      'a new account opens Rate setup and an empty rate is rejected',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            shiftRepository: FakeShiftRepository(),
+            settingsStore: MemorySettingsStore(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('New to Spentr? Create an account'));
+        await tester.pumpAndSettle();
+        await fillSignUp(tester);
+        await tester.tap(find.text('Create account'));
+        await tester.pumpAndSettle();
+        expect(find.text('Set your hourly rate'), findsOneWidget);
+        // The account now exists, so there is no way back to the sign-up form.
+        expect(find.byTooltip('Back'), findsNothing);
 
-      await tester.ensureVisible(find.text('Start using Spentr'));
-      await tester.tap(find.text('Start using Spentr'));
-      await tester.pumpAndSettle();
-      expect(find.text('Enter your hourly rate.'), findsOneWidget);
-      expect(find.text('Your time, valued.'), findsNothing);
+        await tester.ensureVisible(find.text('Start using Spentr'));
+        await tester.tap(find.text('Start using Spentr'));
+        await tester.pumpAndSettle();
+        expect(find.text('Enter your hourly rate.'), findsOneWidget);
+        expect(find.text('Your time, valued.'), findsNothing);
 
-      await tester.enterText(find.byKey(HourlyRateForm.rateFieldKey), '0');
-      await tester.ensureVisible(find.text('Start using Spentr'));
-      await tester.tap(find.text('Start using Spentr'));
-      await tester.pumpAndSettle();
-      expect(find.text('Hourly rate must be greater than zero.'), findsWidgets);
-      expect(find.text('Set your hourly rate'), findsOneWidget);
-    });
+        await tester.enterText(find.byKey(HourlyRateForm.rateFieldKey), '0');
+        await tester.ensureVisible(find.text('Start using Spentr'));
+        await tester.tap(find.text('Start using Spentr'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Hourly rate must be greater than zero.'),
+          findsWidgets,
+        );
+        expect(find.text('Set your hourly rate'), findsOneWidget);
+      },
+    );
 
     testWidgets('setup saves the rate and settings edits it', (tester) async {
-      await tester.pumpWidget(testApp(
-        shiftRepository: FakeShiftRepository(),
-        settingsStore: MemorySettingsStore(),
-      ));
+      await tester.pumpWidget(
+        testApp(
+          shiftRepository: FakeShiftRepository(),
+          settingsStore: MemorySettingsStore(),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('New to Spentr? Create an account'));
       await tester.pumpAndSettle();
@@ -458,27 +489,32 @@ void main() {
   });
 
   group('shift earnings on screen', () {
-    testWidgets('saved shifts show earnings that follow the current rate',
-        (tester) async {
+    testWidgets('saved shifts show earnings that follow the current rate', (
+      tester,
+    ) async {
       final repo = FakeShiftRepository();
       final start = DateTime.now();
-      await repo.insert(workedShift(
-        start: start,
-        window: const Duration(hours: 2),
-        worked: const Duration(minutes: 90),
-        note: 'Partial hour',
-      ));
+      await repo.insert(
+        workedShift(
+          start: start,
+          window: const Duration(hours: 2),
+          worked: const Duration(minutes: 90),
+          note: 'Partial hour',
+        ),
+      );
       final before = Map<String, Object?>.from(repo.records.single.toMap());
       tester.view.physicalSize = const Size(800, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(testApp(
-        shiftRepository: repo,
-        settingsStore: MemorySettingsStore(
-          const AppSettings(hourlyRate: 10, currencyCode: 'SAR'),
+      await tester.pumpWidget(
+        testApp(
+          shiftRepository: repo,
+          settingsStore: MemorySettingsStore(
+            const AppSettings(hourlyRate: 10, currencyCode: 'SAR'),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       await signIn(tester);
 
@@ -524,8 +560,10 @@ void main() {
       await tester.pumpAndSettle();
       // Changing the rate never rewrites a stored shift (only the sync flag
       // changed, because the shift was uploaded after sign-in).
-      expect(repo.records.single.toMap()..remove('is_synced'),
-          before..remove('is_synced'));
+      expect(
+        repo.records.single.toMap()..remove('is_synced'),
+        before..remove('is_synced'),
+      );
 
       await tester.tap(find.widgetWithText(NavigationDestination, 'Home'));
       await tester.pumpAndSettle();
@@ -554,20 +592,22 @@ void main() {
       );
     });
 
-    testWidgets('shifts do not show money before a rate is saved',
-        (tester) async {
+    testWidgets('shifts do not show money before a rate is saved', (
+      tester,
+    ) async {
       final repo = FakeShiftRepository();
       final start = DateTime.now();
-      await repo.insert(workedShift(
-        start: start,
-        window: const Duration(hours: 1),
-        worked: const Duration(hours: 1),
-        note: 'Unpriced',
-      ));
-      await tester.pumpWidget(testApp(
-        shiftRepository: repo,
-        settingsStore: MemorySettingsStore(),
-      ));
+      await repo.insert(
+        workedShift(
+          start: start,
+          window: const Duration(hours: 1),
+          worked: const Duration(hours: 1),
+          note: 'Unpriced',
+        ),
+      );
+      await tester.pumpWidget(
+        testApp(shiftRepository: repo, settingsStore: MemorySettingsStore()),
+      );
       await tester.pumpAndSettle();
       await signIn(tester);
       expect(
@@ -605,19 +645,20 @@ void main() {
           child: const MaterialApp(home: SessionTimerScreen()),
         );
 
-    testWidgets('the clock and earnings follow timestamps, including pause',
-        (tester) async {
+    testWidgets('the clock and earnings follow timestamps, including pause', (
+      tester,
+    ) async {
       final start = DateTime(2026, 11, 14, 9);
       var now = start;
-      final settings = SettingsProvider(MemorySettingsStore(
-        const AppSettings(hourlyRate: 75, currencyCode: 'SAR'),
-      ));
+      final settings = SettingsProvider(
+        MemorySettingsStore(
+          const AppSettings(hourlyRate: 75, currencyCode: 'SAR'),
+        ),
+      );
       await settings.load();
       addTearDown(settings.dispose);
       final session = await startedSession(() => now);
-      await tester.pumpWidget(
-        timerScreen(settings, session),
-      );
+      await tester.pumpWidget(timerScreen(settings, session));
       addTearDown(() async {
         await tester.pumpWidget(const SizedBox.shrink());
       });
@@ -649,8 +690,9 @@ void main() {
       expect(find.text('Tracking'), findsOneWidget);
     });
 
-    testWidgets('timer without a rate shows the duration and asks for a rate',
-        (tester) async {
+    testWidgets('timer without a rate shows the duration and asks for a rate', (
+      tester,
+    ) async {
       final start = DateTime(2026, 11, 14, 9);
       var now = start;
       final settings = SettingsProvider(MemorySettingsStore());
@@ -658,9 +700,7 @@ void main() {
       addTearDown(settings.dispose);
       final session = await startedSession(() => now);
       now = start.add(const Duration(minutes: 10));
-      await tester.pumpWidget(
-        timerScreen(settings, session),
-      );
+      await tester.pumpWidget(timerScreen(settings, session));
       expect(find.text('00:10:00'), findsOneWidget);
       expect(
         find.text('Set an hourly rate in Settings to see earnings.'),

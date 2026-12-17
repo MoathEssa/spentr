@@ -25,7 +25,8 @@ Future<bool> showConfirmDialog(
           style: destructive
               ? FilledButton.styleFrom(
                   backgroundColor: scheme.error,
-                  foregroundColor: scheme.onError)
+                  foregroundColor: scheme.onError,
+                )
               : null,
           onPressed: () => Navigator.pop(context, true),
           child: Text(confirmLabel),

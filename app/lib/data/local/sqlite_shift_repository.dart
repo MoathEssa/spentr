@@ -49,7 +49,8 @@ class SqliteShiftRepository implements ShiftRepository {
           )
         ''');
         await db.execute(
-            'CREATE INDEX shifts_owner_start ON shifts(user_id, start_time DESC)');
+          'CREATE INDEX shifts_owner_start ON shifts(user_id, start_time DESC)',
+        );
       },
     );
   }
@@ -65,16 +66,26 @@ class SqliteShiftRepository implements ShiftRepository {
     if (userId.trim().isEmpty) throw ArgumentError('userId is required.');
     final db = await _database();
     await db.transaction((txn) async {
-      await txn.update('shifts', {'user_id': userId},
-          where: 'user_id = ?', whereArgs: [legacyUserId]);
+      await txn.update(
+        'shifts',
+        {'user_id': userId},
+        where: 'user_id = ?',
+        whereArgs: [legacyUserId],
+      );
       // Phase 3 rows have no server id yet; give each one so it can sync.
-      final missing = await txn.query('shifts',
-          columns: ['id'],
-          where: 'user_id = ? AND server_id IS NULL',
-          whereArgs: [userId]);
+      final missing = await txn.query(
+        'shifts',
+        columns: ['id'],
+        where: 'user_id = ? AND server_id IS NULL',
+        whereArgs: [userId],
+      );
       for (final row in missing) {
-        await txn.update('shifts', {'server_id': newUuid(), 'is_synced': 0},
-            where: 'id = ?', whereArgs: [row['id']]);
+        await txn.update(
+          'shifts',
+          {'server_id': newUuid(), 'is_synced': 0},
+          where: 'id = ?',
+          whereArgs: [row['id']],
+        );
       }
     });
     _userId = userId;
@@ -88,10 +99,12 @@ class SqliteShiftRepository implements ShiftRepository {
     final userId = _userId;
     if (userId == null) return const [];
     final db = await _database();
-    final rows = await db.query('shifts',
-        where: 'user_id = ? AND is_deleted = 0',
-        whereArgs: [userId],
-        orderBy: 'start_time DESC, id DESC');
+    final rows = await db.query(
+      'shifts',
+      where: 'user_id = ? AND is_deleted = 0',
+      whereArgs: [userId],
+      orderBy: 'start_time DESC, id DESC',
+    );
     return rows.map(Shift.fromMap).toList();
   }
 
@@ -121,9 +134,12 @@ class SqliteShiftRepository implements ShiftRepository {
     final owner = _owner;
     final db = await _database();
     final values = shift.toMap()..remove('id');
-    final changed = await db.update('shifts', values,
-        where: 'id = ? AND user_id = ? AND is_deleted = 0',
-        whereArgs: [shift.id, owner]);
+    final changed = await db.update(
+      'shifts',
+      values,
+      where: 'id = ? AND user_id = ? AND is_deleted = 0',
+      whereArgs: [shift.id, owner],
+    );
     if (changed != 1) throw StateError('The shift no longer exists.');
   }
 
@@ -132,14 +148,15 @@ class SqliteShiftRepository implements ShiftRepository {
     final owner = _owner;
     final db = await _database();
     final changed = await db.update(
-        'shifts',
-        {
-          'is_deleted': 1,
-          'is_synced': 0,
-          'updated_at': DateTime.now().toUtc().millisecondsSinceEpoch,
-        },
-        where: 'id = ? AND user_id = ? AND is_deleted = 0',
-        whereArgs: [id, owner]);
+      'shifts',
+      {
+        'is_deleted': 1,
+        'is_synced': 0,
+        'updated_at': DateTime.now().toUtc().millisecondsSinceEpoch,
+      },
+      where: 'id = ? AND user_id = ? AND is_deleted = 0',
+      whereArgs: [id, owner],
+    );
     if (changed != 1) throw StateError('The shift no longer exists.');
   }
 
@@ -148,10 +165,12 @@ class SqliteShiftRepository implements ShiftRepository {
     final userId = _userId;
     if (userId == null) return const [];
     final db = await _database();
-    final rows = await db.query('shifts',
-        where: 'user_id = ? AND is_synced = 0 AND server_id IS NOT NULL',
-        whereArgs: [userId],
-        orderBy: 'updated_at ASC');
+    final rows = await db.query(
+      'shifts',
+      where: 'user_id = ? AND is_synced = 0 AND server_id IS NOT NULL',
+      whereArgs: [userId],
+      orderBy: 'updated_at ASC',
+    );
     return rows.map(Shift.fromMap).toList();
   }
 
@@ -164,23 +183,28 @@ class SqliteShiftRepository implements ShiftRepository {
         ? (_remoteValues(stored)..['is_synced'] = 1)
         : <String, Object?>{'is_synced': 1};
     // Only if nobody edited the row while the push was in flight.
-    await db.update('shifts', values,
-        where: 'id = ? AND user_id = ? AND updated_at = ?',
-        whereArgs: [
-          sent.id,
-          owner,
-          sent.updatedAt.toUtc().millisecondsSinceEpoch
-        ]);
+    await db.update(
+      'shifts',
+      values,
+      where: 'id = ? AND user_id = ? AND updated_at = ?',
+      whereArgs: [
+        sent.id,
+        owner,
+        sent.updatedAt.toUtc().millisecondsSinceEpoch,
+      ],
+    );
   }
 
   @override
   Future<void> applyRemote(Shift remote) async {
     final owner = _owner;
     final db = await _database();
-    final rows = await db.query('shifts',
-        where: 'user_id = ? AND server_id = ?',
-        whereArgs: [owner, remote.serverId],
-        limit: 1);
+    final rows = await db.query(
+      'shifts',
+      where: 'user_id = ? AND server_id = ?',
+      whereArgs: [owner, remote.serverId],
+      limit: 1,
+    );
     if (rows.isEmpty) {
       if (remote.isDeleted) return; // Never seen here; nothing to remove.
       await db.insert('shifts', {
@@ -195,8 +219,12 @@ class SqliteShiftRepository implements ShiftRepository {
     final localIsNewer =
         !local.isSynced && !local.updatedAt.isBefore(remote.updatedAt);
     if (localIsNewer) return; // The phone's change will be pushed instead.
-    await db.update('shifts', {..._remoteValues(remote), 'is_synced': 1},
-        where: 'id = ?', whereArgs: [local.id]);
+    await db.update(
+      'shifts',
+      {..._remoteValues(remote), 'is_synced': 1},
+      where: 'id = ?',
+      whereArgs: [local.id],
+    );
   }
 
   static Map<String, Object?> _remoteValues(Shift remote) => remote.toMap()

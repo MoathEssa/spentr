@@ -7,14 +7,15 @@ import 'fake_shift_repository.dart';
 Shift example({int? id}) {
   final start = DateTime.utc(2026, 11, 14, 9);
   return Shift(
-      id: id,
-      start: start,
-      end: start.add(const Duration(hours: 3)),
-      durationMs: const Duration(hours: 2, minutes: 30).inMilliseconds,
-      note: 'Website redesign',
-      tags: const ['Acme', 'Website'],
-      links: const ['https://github.com/example/project/pull/1'],
-      updatedAt: start);
+    id: id,
+    start: start,
+    end: start.add(const Duration(hours: 3)),
+    durationMs: const Duration(hours: 2, minutes: 30).inMilliseconds,
+    note: 'Website redesign',
+    tags: const ['Acme', 'Website'],
+    links: const ['https://github.com/example/project/pull/1'],
+    updatedAt: start,
+  );
 }
 
 void main() {
@@ -56,34 +57,41 @@ void main() {
     store.dispose();
   });
 
-  test('failed writes leave existing state unchanged and expose an error',
-      () async {
-    final repo = FakeShiftRepository();
-    final store = ShiftProvider(repo);
-    final saved = (await store.save(example()))!;
-    repo.failWrites = true;
-    expect(await store.save(saved.copyWith(note: 'Should not appear')), isNull);
-    expect(store.shifts.single.note, 'Website redesign');
-    expect(store.errorMessage, isNotNull);
-    expect(store.isSaving, isFalse);
-    expect(await store.delete(saved.id!), isFalse);
-    expect(store.shifts, hasLength(1));
-    store.dispose();
-  });
+  test(
+    'failed writes leave existing state unchanged and expose an error',
+    () async {
+      final repo = FakeShiftRepository();
+      final store = ShiftProvider(repo);
+      final saved = (await store.save(example()))!;
+      repo.failWrites = true;
+      expect(
+        await store.save(saved.copyWith(note: 'Should not appear')),
+        isNull,
+      );
+      expect(store.shifts.single.note, 'Website redesign');
+      expect(store.errorMessage, isNotNull);
+      expect(store.isSaving, isFalse);
+      expect(await store.delete(saved.id!), isFalse);
+      expect(store.shifts, hasLength(1));
+      store.dispose();
+    },
+  );
 
-  test('a failed read can be retried without losing previous cached records',
-      () async {
-    final repo = FakeShiftRepository();
-    final store = ShiftProvider(repo);
-    await store.save(example());
-    repo.failReads = true;
-    await store.load();
-    expect(store.errorMessage, isNotNull);
-    expect(store.shifts, hasLength(1));
-    repo.failReads = false;
-    await store.load();
-    expect(store.errorMessage, isNull);
-    expect(store.isLoading, isFalse);
-    store.dispose();
-  });
+  test(
+    'a failed read can be retried without losing previous cached records',
+    () async {
+      final repo = FakeShiftRepository();
+      final store = ShiftProvider(repo);
+      await store.save(example());
+      repo.failReads = true;
+      await store.load();
+      expect(store.errorMessage, isNotNull);
+      expect(store.shifts, hasLength(1));
+      repo.failReads = false;
+      await store.load();
+      expect(store.errorMessage, isNull);
+      expect(store.isLoading, isFalse);
+      store.dispose();
+    },
+  );
 }

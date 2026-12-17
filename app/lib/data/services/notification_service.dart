@@ -44,9 +44,10 @@ class LocalNotificationService implements NotificationService {
   final _plugin = FlutterLocalNotificationsPlugin();
   ReceivePort? _port;
 
-  AndroidFlutterLocalNotificationsPlugin? get _android =>
-      _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
 
   @override
   Future<void> start({
@@ -61,7 +62,8 @@ class LocalNotificationService implements NotificationService {
 
     await _plugin.initialize(
       const InitializationSettings(
-          android: AndroidInitializationSettings(_icon)),
+        android: AndroidInitializationSettings(_icon),
+      ),
       onDidReceiveNotificationResponse: (_) => onOpenTimer(),
       onDidReceiveBackgroundNotificationResponse: onNotificationAction,
     );
@@ -112,12 +114,22 @@ class LocalNotificationService implements NotificationService {
         when: now.subtract(worked).millisecondsSinceEpoch,
         actions: [
           running
-              ? const AndroidNotificationAction(_pauseAction, 'Pause',
-                  cancelNotification: false)
-              : const AndroidNotificationAction(_continueAction, 'Continue',
-                  cancelNotification: false),
-          const AndroidNotificationAction(_openAction, 'Open timer',
-              showsUserInterface: true, cancelNotification: false),
+              ? const AndroidNotificationAction(
+                  _pauseAction,
+                  'Pause',
+                  cancelNotification: false,
+                )
+              : const AndroidNotificationAction(
+                  _continueAction,
+                  'Continue',
+                  cancelNotification: false,
+                ),
+          const AndroidNotificationAction(
+            _openAction,
+            'Open timer',
+            showsUserInterface: true,
+            cancelNotification: false,
+          ),
         ],
       ),
     );

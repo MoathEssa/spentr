@@ -48,8 +48,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _openFilters(List<String> tags) async {
     // Otherwise focus returns to the search bar and reopens the keyboard.
     FocusManager.instance.primaryFocus?.unfocus();
-    final chosen =
-        await showFilterSheet(context, current: _filter, availableTags: tags);
+    final chosen = await showFilterSheet(
+      context,
+      current: _filter,
+      availableTags: tags,
+    );
     if (chosen != null && mounted) setState(() => _filter = chosen);
   }
 
@@ -58,80 +61,97 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final store = context.watch<ShiftProvider>();
     final settings = context.watch<SettingsProvider>();
     final tags = allTags(store.shifts);
-    final results =
-        _filter.apply(store.shifts, hourlyRate: settings.hourlyRate);
+    final results = _filter.apply(
+      store.shifts,
+      hourlyRate: settings.hourlyRate,
+    );
     final busy = store.isLoading || store.isSaving;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Shift history'), actions: [
-        IconButton(
-          tooltip: 'Filter shifts',
-          onPressed: () => _openFilters(tags),
-          icon: Badge(
-            isLabelVisible: _filter.activeFilterCount > 0,
-            label: Text('${_filter.activeFilterCount}'),
-            child: const Icon(Icons.filter_list),
+      appBar: AppBar(
+        title: const Text('Shift history'),
+        actions: [
+          IconButton(
+            tooltip: 'Filter shifts',
+            onPressed: () => _openFilters(tags),
+            icon: Badge(
+              isLabelVisible: _filter.activeFilterCount > 0,
+              label: Text('${_filter.activeFilterCount}'),
+              child: const Icon(Icons.filter_list),
+            ),
           ),
-        ),
-        IconButton(
+          IconButton(
             tooltip: 'Reload shifts',
             onPressed: busy ? null : store.load,
-            icon: const Icon(Icons.refresh)),
-      ]),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: SearchBar(
-            key: const Key('history-search'),
-            controller: _search,
-            hintText: 'Search notes',
-            leading: const Icon(Icons.search),
-            elevation: const WidgetStatePropertyAll(0),
-            onChanged: _setQuery,
-            trailing: [
-              if (_filter.query.isNotEmpty)
-                IconButton(
-                  tooltip: 'Clear search',
-                  onPressed: () {
-                    _search.clear();
-                    _setQuery('');
-                  },
-                  icon: const Icon(Icons.close),
-                ),
-            ],
+            icon: const Icon(Icons.refresh),
           ),
-        ),
-        _ActiveFilters(
-          filter: _filter,
-          onChanged: (next) => setState(() => _filter = next),
-          onOpenSheet: () => _openFilters(tags),
-        ),
-        if (store.isLoading && store.shifts.isNotEmpty)
-          const LinearProgressIndicator(),
-        if (store.errorMessage != null && store.shifts.isNotEmpty)
-          _ErrorRow(
-              message: store.errorMessage!, onRetry: busy ? null : store.load),
-        Expanded(child: _body(store, settings, results)),
-      ]),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: SearchBar(
+              key: const Key('history-search'),
+              controller: _search,
+              hintText: 'Search notes',
+              leading: const Icon(Icons.search),
+              elevation: const WidgetStatePropertyAll(0),
+              onChanged: _setQuery,
+              trailing: [
+                if (_filter.query.isNotEmpty)
+                  IconButton(
+                    tooltip: 'Clear search',
+                    onPressed: () {
+                      _search.clear();
+                      _setQuery('');
+                    },
+                    icon: const Icon(Icons.close),
+                  ),
+              ],
+            ),
+          ),
+          _ActiveFilters(
+            filter: _filter,
+            onChanged: (next) => setState(() => _filter = next),
+            onOpenSheet: () => _openFilters(tags),
+          ),
+          if (store.isLoading && store.shifts.isNotEmpty)
+            const LinearProgressIndicator(),
+          if (store.errorMessage != null && store.shifts.isNotEmpty)
+            _ErrorRow(
+              message: store.errorMessage!,
+              onRetry: busy ? null : store.load,
+            ),
+          Expanded(child: _body(store, settings, results)),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
-          onPressed: busy
-              ? null
-              : () => Navigator.pushNamed(context, AppRoutes.shiftForm),
-          icon: const Icon(Icons.add),
-          label: const Text('Add manual shift')),
+        onPressed: busy
+            ? null
+            : () => Navigator.pushNamed(context, AppRoutes.shiftForm),
+        icon: const Icon(Icons.add),
+        label: const Text('Add manual shift'),
+      ),
     );
   }
 
   Widget _body(
-      ShiftProvider store, SettingsProvider settings, List<Shift> results) {
+    ShiftProvider store,
+    SettingsProvider settings,
+    List<Shift> results,
+  ) {
     if (store.shifts.isEmpty) {
       if (store.isLoading) {
         return const Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 12),
-            Text('Loading saved shifts...'),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 12),
+              Text('Loading saved shifts...'),
+            ],
+          ),
         );
       }
       if (store.hasLoadError) {
@@ -258,23 +278,29 @@ class _ResultsSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final worked =
-        results.fold(Duration.zero, (sum, shift) => sum + shift.duration);
+    final worked = results.fold(
+      Duration.zero,
+      (sum, shift) => sum + shift.duration,
+    );
     final parts = [
       '${results.length} ${results.length == 1 ? 'shift' : 'shifts'}',
       shiftDuration(worked),
       if (settings.hasRate)
         formatMoney(
-            Shift.earningsFor(worked.inMilliseconds, settings.hourlyRate),
-            settings.currencyCode),
+          Shift.earningsFor(worked.inMilliseconds, settings.hourlyRate),
+          settings.currencyCode,
+        ),
     ];
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: Text(parts.join(' · '),
-          key: const Key('history-summary'),
-          style: theme.textTheme.labelLarge
-              ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      child: Text(
+        parts.join(' · '),
+        key: const Key('history-summary'),
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 }
@@ -288,9 +314,13 @@ class _MonthHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
-      child: Text(label.toUpperCase(),
-          style: theme.textTheme.labelMedium
-              ?.copyWith(color: theme.colorScheme.primary, letterSpacing: 0.8)),
+      child: Text(
+        label.toUpperCase(),
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.primary,
+          letterSpacing: 0.8,
+        ),
+      ),
     );
   }
 }
@@ -308,14 +338,19 @@ class _ErrorRow extends StatelessWidget {
       color: scheme.errorContainer,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-        child: Row(children: [
-          Icon(Icons.error_outline, color: scheme.onErrorContainer),
-          const SizedBox(width: 12),
-          Expanded(
-              child: Text(message,
-                  style: TextStyle(color: scheme.onErrorContainer))),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
-        ]),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline, color: scheme.onErrorContainer),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(color: scheme.onErrorContainer),
+              ),
+            ),
+            TextButton(onPressed: onRetry, child: const Text('Retry')),
+          ],
+        ),
       ),
     );
   }

@@ -43,7 +43,9 @@ class _SessionTimerScreenState extends State<SessionTimerScreen> {
   void initState() {
     super.initState();
     _ticker = Timer.periodic(
-        const Duration(seconds: 1), (_) => mounted ? setState(() {}) : null);
+      const Duration(seconds: 1),
+      (_) => mounted ? setState(() {}) : null,
+    );
   }
 
   @override
@@ -79,22 +81,32 @@ class _SessionTimerScreenState extends State<SessionTimerScreen> {
     final saved = await context.read<SessionProvider>().finish();
     if (!mounted) return;
     if (saved == null) {
-      messenger.showSnackBar(SnackBar(
-          content: Text(store.errorMessage ??
-              'Could not save this shift. Please try again.')));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            store.errorMessage ??
+                'Could not save this shift. Please try again.',
+          ),
+        ),
+      );
       return;
     }
     messenger.showSnackBar(
-        const SnackBar(content: Text('Shift saved on this device.')));
-    Navigator.pushReplacementNamed(context, AppRoutes.shiftDetail,
-        arguments: saved.id);
+      const SnackBar(content: Text('Shift saved on this device.')),
+    );
+    Navigator.pushReplacementNamed(
+      context,
+      AppRoutes.shiftDetail,
+      arguments: saved.id,
+    );
   }
 
   Future<void> _cancel() async {
     final confirmed = await showConfirmDialog(
       context,
       title: 'Cancel this shift?',
-      message: 'This tracked time will be discarded. '
+      message:
+          'This tracked time will be discarded. '
           'Your other shifts will stay saved.',
       confirmLabel: 'Discard shift',
       cancelLabel: 'Keep tracking',
@@ -104,8 +116,11 @@ class _SessionTimerScreenState extends State<SessionTimerScreen> {
     final cancelled = await context.read<SessionProvider>().cancel();
     if (!mounted) return;
     if (!cancelled) {
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Could not cancel this shift. Please try again.')));
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Could not cancel this shift. Please try again.'),
+        ),
+      );
       return;
     }
     Navigator.pop(context);
@@ -134,8 +149,9 @@ class _SessionTimerScreenState extends State<SessionTimerScreen> {
       worked.inMilliseconds,
       settings.hourlyRate,
     );
-    final pausedLabel =
-        paused.inMinutes > 0 ? ' · ${shiftDuration(paused)} paused' : '';
+    final pausedLabel = paused.inMinutes > 0
+        ? ' · ${shiftDuration(paused)} paused'
+        : '';
     return Scaffold(
       appBar: AppBar(title: const Text('Current shift')),
       body: Column(
@@ -193,7 +209,8 @@ class _SessionTimerScreenState extends State<SessionTimerScreen> {
                   const _Notice(
                     icon: Icons.notifications_off_outlined,
                     title: 'Notifications are off',
-                    message: 'The timer still works. To control it from the '
+                    message:
+                        'The timer still works. To control it from the '
                         'notification, allow notifications for Spentr in your '
                         "phone's settings.",
                   ),
@@ -205,7 +222,9 @@ class _SessionTimerScreenState extends State<SessionTimerScreen> {
                   maxLength: _maxTagLength,
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
-                      labelText: 'Client (optional)', counterText: ''),
+                    labelText: 'Client (optional)',
+                    counterText: '',
+                  ),
                   onChanged: (value) => provider.updateDetails(client: value),
                 ),
                 const SizedBox(height: 16),
@@ -216,7 +235,9 @@ class _SessionTimerScreenState extends State<SessionTimerScreen> {
                   maxLength: _maxTagLength,
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
-                      labelText: 'Project (optional)', counterText: ''),
+                    labelText: 'Project (optional)',
+                    counterText: '',
+                  ),
                   onChanged: (value) => provider.updateDetails(project: value),
                 ),
                 const SizedBox(height: 16),
@@ -228,7 +249,9 @@ class _SessionTimerScreenState extends State<SessionTimerScreen> {
                   minLines: 2,
                   maxLines: 4,
                   decoration: const InputDecoration(
-                      labelText: 'Note (optional)', counterText: ''),
+                    labelText: 'Note (optional)',
+                    counterText: '',
+                  ),
                   onChanged: (value) => provider.updateDetails(note: value),
                 ),
               ],
@@ -244,10 +267,11 @@ class _SessionTimerScreenState extends State<SessionTimerScreen> {
                     onPressed: !enabled
                         ? null
                         : session.isRunning
-                            ? provider.pause
-                            : provider.resume,
+                        ? provider.pause
+                        : provider.resume,
                     icon: Icon(
-                        session.isRunning ? Icons.pause : Icons.play_arrow),
+                      session.isRunning ? Icons.pause : Icons.play_arrow,
+                    ),
                     label: Text(
                       session.isRunning ? 'Pause shift' : 'Continue shift',
                     ),
@@ -286,10 +310,10 @@ class _Notice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        child: ListTile(
-          leading: Icon(icon),
-          title: Text(title),
-          subtitle: Text(message),
-        ),
-      );
+    child: ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text(message),
+    ),
+  );
 }
