@@ -2,9 +2,13 @@
 
 The recorded demonstration of the final application goes in this folder.
 
+The parts follow [../demo/Demo_Script.pdf](../demo/Demo_Script.pdf), in order.
+
 | Video | Who | Content |
 |---|---|---|
-| _(to be added)_ | Moath, Abdulrazaq, Osama | Full demo, following [../demo/Demo_Script.pdf](../demo/Demo_Script.pdf) |
+| [Part1_Moath.mp4](Part1_Moath.mp4) | Moath | Part 1: opening, dashboard, History, accounts and cloud sync (7:34) |
+| _(to be added)_ | Abdulrazaq | Part 2: shift records, UI quality and testing |
+| _(to be added)_ | Osama | Part 3: earnings, the shift timer and closing |
 
 ## How to add the video
 
