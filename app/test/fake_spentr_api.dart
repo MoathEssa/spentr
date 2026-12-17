@@ -23,6 +23,9 @@ class FakeSpentrApi implements SpentrApi {
   /// Simulates an expired or revoked token on data calls.
   bool rejectTokens = false;
 
+  /// Simulates a sleeping server: sign-in and register answer this late.
+  Duration authDelay = Duration.zero;
+
   final Map<String, String> _passwords = {};
   final Map<String, String> _ids = {};
   final Map<String, Map<String, _Stored>> _shifts = {};
@@ -70,6 +73,7 @@ class FakeSpentrApi implements SpentrApi {
 
   @override
   Future<AuthSession> register(String email, String password) async {
+    if (authDelay > Duration.zero) await Future<void>.delayed(authDelay);
     _check();
     final key = email.toLowerCase();
     if (_passwords.containsKey(key)) {
@@ -84,6 +88,7 @@ class FakeSpentrApi implements SpentrApi {
 
   @override
   Future<AuthSession> login(String email, String password) async {
+    if (authDelay > Duration.zero) await Future<void>.delayed(authDelay);
     _check();
     final key = email.toLowerCase();
     if (!_passwords.containsKey(key) && autoRegister) _create(key, password);

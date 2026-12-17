@@ -205,6 +205,34 @@ void main() {
   });
 
   group('sign-in and sync screens', () {
+    testWidgets('a slow server shows that it is waking up, then signs in', (
+      tester,
+    ) async {
+      final api = FakeSpentrApi()..authDelay = const Duration(seconds: 20);
+      await tester.pumpWidget(testApp(api: api));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(SignInScreen.emailFieldKey),
+        'moath@example.com',
+      );
+      await tester.enterText(
+        find.byKey(SignInScreen.passwordFieldKey),
+        'password123',
+      );
+      await tester.tap(find.text('Sign in'));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.byKey(const Key('waking-server')), findsNothing);
+
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.byKey(const Key('waking-server')), findsOneWidget);
+      expect(find.text('Signing in…'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pumpAndSettle();
+      expect(find.text('Your time, valued.'), findsOneWidget);
+      expect(find.byKey(const Key('waking-server')), findsNothing);
+    });
+
     testWidgets('signing out of a restored session returns to Sign in', (
       tester,
     ) async {

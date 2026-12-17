@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -35,8 +37,16 @@ class _SignInScreenState extends State<SignInScreen> {
   /// True while the first sync after signing in runs.
   bool _loadingAccount = false;
 
+  /// The hosted API runs on a free tier that sleeps when idle; the first
+  /// request can take up to a minute. After a few seconds of waiting the
+  /// screen says so, instead of looking frozen.
+  static const slowAfter = Duration(seconds: 6);
+  Timer? _slowTimer;
+  bool _slow = false;
+
   @override
   void dispose() {
+    _slowTimer?.cancel();
     _email.dispose();
     _password.dispose();
     _confirm.dispose();
@@ -82,16 +92,24 @@ class _SignInScreenState extends State<SignInScreen> {
     final auth = context.read<AuthProvider>();
     final sync = context.read<SyncProvider>();
     final navigator = Navigator.of(context);
-    final signedIn = _isSignUp
-        ? await auth.register(_email.text, _password.text)
-        : await auth.signIn(_email.text, _password.text);
-    if (!signedIn || !mounted) return;
+    _slowTimer = Timer(slowAfter, () {
+      if (mounted) setState(() => _slow = true);
+    });
+    try {
+      final signedIn = _isSignUp
+          ? await auth.register(_email.text, _password.text)
+          : await auth.signIn(_email.text, _password.text);
+      if (!signedIn || !mounted) return;
 
-    setState(() => _loadingAccount = true);
-    await sync.startSession();
-    await sync.syncNow(); // Offline is fine: the app opens with local data.
-    if (!mounted) return;
-    setState(() => _loadingAccount = false);
+      setState(() => _loadingAccount = true);
+      await sync.startSession();
+      await sync.syncNow(); // Offline is fine: the app opens with local data.
+      if (!mounted) return;
+      setState(() => _loadingAccount = false);
+    } finally {
+      _slowTimer?.cancel();
+      if (mounted && _slow) setState(() => _slow = false);
+    }
     // A new account sets its rate first; a returning user goes to Home,
     // which asks for a rate if the account has none yet.
     navigator.pushNamedAndRemoveUntil(
@@ -207,6 +225,18 @@ class _SignInScreenState extends State<SignInScreen> {
                   busy ? busyLabel : (_isSignUp ? 'Create account' : 'Sign in'),
                 ),
               ),
+              if (busy && _slow) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Waking up the server — this can take up to a minute the '
+                  'first time.',
+                  key: const Key('waking-server'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               TextButton(
                 onPressed: busy ? null : _toggleMode,

@@ -13,9 +13,9 @@ class HttpSpentrApi implements SpentrApi {
   HttpSpentrApi({
     http.Client? client,
     String baseUrl = ApiConfig.baseUrl,
-    // The free hosting tier sleeps when idle; waking it (and the paused
-    // database) can take 20-40 s on the first request.
-    this.timeout = const Duration(seconds: 45),
+    // The free hosting tier sleeps when idle; waking it and the paused
+    // database took up to about a minute in our tests.
+    this.timeout = const Duration(seconds: 90),
   }) : _client = client ?? http.Client(),
        _base = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/');
 
