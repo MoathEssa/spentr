@@ -1,6 +1,6 @@
 # Phase 2 Design vs Final Application
 
-The approved Phase 2 design is the prototype in [`Spentr-Preview.html`](../../../Spentr-Preview.html)
+The approved Phase 2 design is the prototype in [`Spentr-Preview.html`](../Spentr-Preview.html)
 (also in [Figma](https://www.figma.com/design/gjchVuZul3TXw3rcZkFjQG/Untitled?node-id=0-1)). Each
 `*_phase2.png` below is that prototype's screen rendered from its SVG. Each `*_final.png` is the
 release build (commit `986a594`) on an Infinix X6725 in **light** mode, so the two are comparable. The

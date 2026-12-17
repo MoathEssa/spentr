@@ -13,6 +13,8 @@ nothing is lost when the phone changes.
 - **Back-end:** ASP.NET Core Web API (.NET 10) with SQL Server, hosted on Azure.
 - **API:** <https://spentr-api-e982fd.azurewebsites.net> ([health check](https://spentr-api-e982fd.azurewebsites.net/api/health))
 
+> **Final submission:** everything for Phase 4 (report, demo video, demo script, test evidence, screenshots) is in the [`final/`](final) folder.
+
 ## Team
 
 | Name | Student ID | Phase 4 part | GitHub |
@@ -44,15 +46,15 @@ History, the dashboard and integration (E4, E5). The full split is in
 ## Screenshots
 
 From the release build on an Android 15 phone. More in
-[docs/phase4/final/screens](docs/phase4/final/screens), at three screen sizes in
-[docs/phase4/final/responsive](docs/phase4/final/responsive), and next to the Phase 2 design in
-[DESIGN_COMPARISON.md](docs/phase4/final/DESIGN_COMPARISON.md).
+[final/screens](final/screens), at three screen sizes in
+[final/responsive](final/responsive), and next to the Phase 2 design in
+[DESIGN_COMPARISON.md](final/DESIGN_COMPARISON.md).
 
 | Sign in | Home | History (search + filter) | Timer |
 |---|---|---|---|
-| <img src="docs/phase4/final/screens/01_sign_in.png" width="180"> | <img src="docs/phase4/final/screens/13_home_data.png" width="180"> | <img src="docs/phase4/final/screens/17_filtered.png" width="180"> | <img src="docs/phase4/final/screens/27_timer_running.png" width="180"> |
+| <img src="final/screens/01_sign_in.png" width="180"> | <img src="final/screens/13_home_data.png" width="180"> | <img src="final/screens/17_filtered.png" width="180"> | <img src="final/screens/27_timer_running.png" width="180"> |
 | **Offline, change waiting** | **Shift details** | **Validation** | **Settings and sync** |
-| <img src="docs/phase4/final/screens/21_offline_banner.png" width="180"> | <img src="docs/phase4/final/screens/10_shift_details.png" width="180"> | <img src="docs/phase4/final/screens/32_form_errors.png" width="180"> | <img src="docs/phase4/final/screens/19_settings.png" width="180"> |
+| <img src="final/screens/21_offline_banner.png" width="180"> | <img src="final/screens/10_shift_details.png" width="180"> | <img src="final/screens/32_form_errors.png" width="180"> | <img src="final/screens/19_settings.png" width="180"> |
 
 ## Run it
 
@@ -89,7 +91,7 @@ cd ../../app && flutter run --dart-define=SPENTR_API_URL=http://127.0.0.1:5080
 ## Testing
 
 **Automated** — results of the final run are in
-[docs/phase4/final/FINAL_TEST_EVIDENCE.md](docs/phase4/final/FINAL_TEST_EVIDENCE.md):
+[final/FINAL_TEST_EVIDENCE.md](final/FINAL_TEST_EVIDENCE.md):
 
 ```bash
 cd app && flutter analyze && flutter test      # no issues; 99 tests pass
@@ -111,7 +113,7 @@ cd backend && dotnet test                      # 13 API tests pass
 8. Uninstall and reinstall (or clear the app's data) → sign in → all shifts and the rate come back.
 
 The full manual table (25 rows, each with the observed result and a screenshot) is in
-[FINAL_TEST_EVIDENCE.md](docs/phase4/final/FINAL_TEST_EVIDENCE.md).
+[FINAL_TEST_EVIDENCE.md](final/FINAL_TEST_EVIDENCE.md).
 
 ## Architecture
 

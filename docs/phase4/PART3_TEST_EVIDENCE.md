@@ -1,6 +1,6 @@
 # Part 3 - quality and UI evidence
 
-> **Completed in the final integration run (17 December 2026):** see [final/FINAL_TEST_EVIDENCE.md](final/FINAL_TEST_EVIDENCE.md) and [final/DESIGN_COMPARISON.md](final/DESIGN_COMPARISON.md). The template below is kept as written.
+> **Completed in the final integration run (17 December 2026):** see [final/FINAL_TEST_EVIDENCE.md](../../final/FINAL_TEST_EVIDENCE.md) and [final/DESIGN_COMPARISON.md](../../final/DESIGN_COMPARISON.md). The template below is kept as written.
 
 Owner: Abdulrazaq Musaab Ahmad (202267720).
 
