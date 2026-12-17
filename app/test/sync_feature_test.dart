@@ -47,14 +47,16 @@ class Phone {
 
   Future<Shift> record(String note) async {
     final start = DateTime.utc(2026, 12, 1, 9);
-    return (await shifts.save(Shift(
-      start: start,
-      end: start.add(const Duration(hours: 2)),
-      durationMs: const Duration(hours: 2).inMilliseconds,
-      note: note,
-      tags: const ['Acme'],
-      updatedAt: start,
-    )))!;
+    return (await shifts.save(
+      Shift(
+        start: start,
+        end: start.add(const Duration(hours: 2)),
+        durationMs: const Duration(hours: 2).inMilliseconds,
+        note: note,
+        tags: const ['Acme'],
+        updatedAt: start,
+      ),
+    ))!;
   }
 
   List<String> get notes => [for (final s in shifts.shifts) s.note];
@@ -65,41 +67,45 @@ Future<void> tick() => Future<void>.delayed(const Duration(milliseconds: 5));
 
 void main() {
   group('offline-first sync between phones', () {
-    test('shifts recorded on one phone appear on another after sign-in',
-        () async {
-      final api = FakeSpentrApi();
-      final first = Phone(api);
-      await first.signIn();
-      await first.record('Website redesign');
-      expect(await first.sync.syncNow(), isTrue);
+    test(
+      'shifts recorded on one phone appear on another after sign-in',
+      () async {
+        final api = FakeSpentrApi();
+        final first = Phone(api);
+        await first.signIn();
+        await first.record('Website redesign');
+        expect(await first.sync.syncNow(), isTrue);
 
-      final second = Phone(api);
-      await second.signIn();
+        final second = Phone(api);
+        await second.signIn();
 
-      expect(second.notes, ['Website redesign']);
-      expect(second.shifts.shifts.single.isSynced, isTrue);
-      expect(api.shiftsOf('moath@example.com'), hasLength(1));
-    });
+        expect(second.notes, ['Website redesign']);
+        expect(second.shifts.shifts.single.isSynced, isTrue);
+        expect(api.shiftsOf('moath@example.com'), hasLength(1));
+      },
+    );
 
-    test('offline changes wait on the phone and sync when online again',
-        () async {
-      final api = FakeSpentrApi();
-      final phone = Phone(api);
-      await phone.signIn();
+    test(
+      'offline changes wait on the phone and sync when online again',
+      () async {
+        final api = FakeSpentrApi();
+        final phone = Phone(api);
+        await phone.signIn();
 
-      api.offline = true;
-      await phone.record('Offline work');
-      expect(await phone.sync.syncNow(), isFalse);
-      expect(phone.sync.status, SyncStatus.offline);
-      expect(phone.sync.pendingChanges, 1);
-      expect(phone.notes, ['Offline work']); // Still usable offline.
+        api.offline = true;
+        await phone.record('Offline work');
+        expect(await phone.sync.syncNow(), isFalse);
+        expect(phone.sync.status, SyncStatus.offline);
+        expect(phone.sync.pendingChanges, 1);
+        expect(phone.notes, ['Offline work']); // Still usable offline.
 
-      api.offline = false;
-      expect(await phone.sync.syncNow(), isTrue);
-      expect(phone.sync.status, SyncStatus.synced);
-      expect(phone.sync.pendingChanges, 0);
-      expect(api.shiftsOf('moath@example.com').single.note, 'Offline work');
-    });
+        api.offline = false;
+        expect(await phone.sync.syncNow(), isTrue);
+        expect(phone.sync.status, SyncStatus.synced);
+        expect(phone.sync.pendingChanges, 0);
+        expect(api.shiftsOf('moath@example.com').single.note, 'Offline work');
+      },
+    );
 
     test('an edit and a deletion reach the other phone', () async {
       final api = FakeSpentrApi();
@@ -123,36 +129,43 @@ void main() {
       expect(second.notes, isEmpty);
     });
 
-    test('when two phones edit the same shift, the newer change wins',
-        () async {
-      final api = FakeSpentrApi();
-      final first = Phone(api);
-      final second = Phone(api);
-      await first.signIn();
-      await first.record('Original');
-      await first.sync.syncNow();
-      await second.signIn();
+    test(
+      'when two phones edit the same shift, the newer change wins',
+      () async {
+        final api = FakeSpentrApi();
+        final first = Phone(api);
+        final second = Phone(api);
+        await first.signIn();
+        await first.record('Original');
+        await first.sync.syncNow();
+        await second.signIn();
 
-      await tick();
-      await second.shifts
-          .save(second.shifts.shifts.single.copyWith(note: 'Older edit'));
-      await tick();
-      await first.shifts
-          .save(first.shifts.shifts.single.copyWith(note: 'Newer edit'));
-      await first.sync.syncNow();
-      await second.sync.syncNow(); // Its push loses; it takes the server copy.
+        await tick();
+        await second.shifts.save(
+          second.shifts.shifts.single.copyWith(note: 'Older edit'),
+        );
+        await tick();
+        await first.shifts.save(
+          first.shifts.shifts.single.copyWith(note: 'Newer edit'),
+        );
+        await first.sync.syncNow();
+        await second.sync
+            .syncNow(); // Its push loses; it takes the server copy.
 
-      expect(api.shiftsOf('moath@example.com').single.note, 'Newer edit');
-      expect(second.notes, ['Newer edit']);
-      expect(second.sync.pendingChanges, 0);
-    });
+        expect(api.shiftsOf('moath@example.com').single.note, 'Newer edit');
+        expect(second.notes, ['Newer edit']);
+        expect(second.sync.pendingChanges, 0);
+      },
+    );
 
     test('the hourly rate follows the account to a new phone', () async {
       final api = FakeSpentrApi();
       final first = Phone(api);
       await first.signIn();
-      expect(await first.settings.saveRate(hourlyRate: 75, currencyCode: 'USD'),
-          isTrue);
+      expect(
+        await first.settings.saveRate(hourlyRate: 75, currencyCode: 'USD'),
+        isTrue,
+      );
       await first.sync.syncNow();
 
       final second = Phone(api);
@@ -192,33 +205,62 @@ void main() {
   });
 
   group('sign-in and sync screens', () {
-    testWidgets(
-        'a saved session opens Home directly, with no way back to Sign in',
-        (tester) async {
+    testWidgets('signing out of a restored session returns to Sign in', (
+      tester,
+    ) async {
       final api = FakeSpentrApi();
       final tokens = MemoryTokenStore()
         ..session = await api.login('moath@example.com', 'password123');
-      // As in main(): the session is restored before the first frame.
       final auth = AuthProvider(api: api, tokens: tokens);
-      await auth.restore();
+      await auth.restore(); // As after an app restart.
       await tester.pumpWidget(testApp(api: api, authProvider: auth));
       await tester.pumpAndSettle();
 
-      expect(find.text('Your time, valued.'), findsOneWidget);
-      expect(find.byTooltip('Back'), findsNothing);
-      expect(find.text('Welcome to Spentr'), findsNothing);
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Settings'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Sign out'), 200);
+      await tester.tap(find.text('Sign out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Welcome to Spentr'), findsOneWidget);
+      expect(tokens.session, isNull);
     });
-    testWidgets('a wrong password shows a clear error and stays on Sign in',
-        (tester) async {
+
+    testWidgets(
+      'a saved session opens Home directly, with no way back to Sign in',
+      (tester) async {
+        final api = FakeSpentrApi();
+        final tokens = MemoryTokenStore()
+          ..session = await api.login('moath@example.com', 'password123');
+        // As in main(): the session is restored before the first frame.
+        final auth = AuthProvider(api: api, tokens: tokens);
+        await auth.restore();
+        await tester.pumpWidget(testApp(api: api, authProvider: auth));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Your time, valued.'), findsOneWidget);
+        expect(find.byTooltip('Back'), findsNothing);
+        expect(find.text('Welcome to Spentr'), findsNothing);
+      },
+    );
+    testWidgets('a wrong password shows a clear error and stays on Sign in', (
+      tester,
+    ) async {
       final api = FakeSpentrApi(autoRegister: false);
       await api.register('moath@example.com', 'password123');
       await tester.pumpWidget(testApp(api: api));
       await tester.pumpAndSettle();
 
       await tester.enterText(
-          find.byKey(SignInScreen.emailFieldKey), 'moath@example.com');
+        find.byKey(SignInScreen.emailFieldKey),
+        'moath@example.com',
+      );
       await tester.enterText(
-          find.byKey(SignInScreen.passwordFieldKey), 'wrong-password');
+        find.byKey(SignInScreen.passwordFieldKey),
+        'wrong-password',
+      );
       await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
 
@@ -235,38 +277,54 @@ void main() {
       await tester.tap(find.text('New to Spentr? Create an account'));
       await tester.pumpAndSettle();
       await tester.enterText(
-          find.byKey(SignInScreen.emailFieldKey), 'taken@example.com');
+        find.byKey(SignInScreen.emailFieldKey),
+        'taken@example.com',
+      );
       await tester.enterText(
-          find.byKey(SignInScreen.passwordFieldKey), 'password123');
+        find.byKey(SignInScreen.passwordFieldKey),
+        'password123',
+      );
       await tester.enterText(
-          find.byKey(SignInScreen.confirmFieldKey), 'password123');
+        find.byKey(SignInScreen.confirmFieldKey),
+        'password123',
+      );
       await tester.tap(find.text('Create account'));
       await tester.pumpAndSettle();
 
-      expect(find.text('An account with this email already exists.'),
-          findsOneWidget);
+      expect(
+        find.text('An account with this email already exists.'),
+        findsOneWidget,
+      );
       expect(find.text('Create your account'), findsOneWidget);
     });
 
-    testWidgets('signing in without a connection explains the problem',
-        (tester) async {
+    testWidgets('signing in without a connection explains the problem', (
+      tester,
+    ) async {
       final api = FakeSpentrApi()..offline = true;
       await tester.pumpWidget(testApp(api: api));
       await tester.pumpAndSettle();
 
       await tester.enterText(
-          find.byKey(SignInScreen.emailFieldKey), 'moath@example.com');
+        find.byKey(SignInScreen.emailFieldKey),
+        'moath@example.com',
+      );
       await tester.enterText(
-          find.byKey(SignInScreen.passwordFieldKey), 'password123');
+        find.byKey(SignInScreen.passwordFieldKey),
+        'password123',
+      );
       await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
 
       expect(
-          find.textContaining("Can't reach the Spentr server"), findsOneWidget);
+        find.textContaining("Can't reach the Spentr server"),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('Home shows an offline banner with the changes waiting',
-        (tester) async {
+    testWidgets('Home shows an offline banner with the changes waiting', (
+      tester,
+    ) async {
       final api = FakeSpentrApi();
       await tester.pumpWidget(testApp(api: api));
       await tester.pumpAndSettle();
@@ -296,24 +354,29 @@ void main() {
     });
 
     testWidgets(
-        'Settings shows the account and sync; sign out returns to Sign in',
-        (tester) async {
-      await tester.pumpWidget(testApp());
-      await tester.pumpAndSettle();
-      await signIn(tester);
+      'Settings shows the account and sync; sign out returns to Sign in',
+      (tester) async {
+        await tester.pumpWidget(testApp());
+        await tester.pumpAndSettle();
+        await signIn(tester);
 
-      await tester.tap(find.widgetWithText(NavigationDestination, 'Settings'));
-      await tester.pumpAndSettle();
-      expect(find.text('freelancer@example.com'), findsOneWidget);
-      expect(tester.widget<Text>(find.byKey(const Key('sync-summary'))).data,
-          'Synced just now');
+        await tester.tap(
+          find.widgetWithText(NavigationDestination, 'Settings'),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('freelancer@example.com'), findsOneWidget);
+        expect(
+          tester.widget<Text>(find.byKey(const Key('sync-summary'))).data,
+          'Synced just now',
+        );
 
-      await tester.scrollUntilVisible(find.text('Sign out'), 200);
-      await tester.tap(find.text('Sign out'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
-      await tester.pumpAndSettle();
-      expect(find.text('Welcome to Spentr'), findsOneWidget);
-    });
+        await tester.scrollUntilVisible(find.text('Sign out'), 200);
+        await tester.tap(find.text('Sign out'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+        await tester.pumpAndSettle();
+        expect(find.text('Welcome to Spentr'), findsOneWidget);
+      },
+    );
   });
 }

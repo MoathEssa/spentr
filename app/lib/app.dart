@@ -63,11 +63,13 @@ class _SpentrAppState extends State<SpentrApp> with WidgetsBindingObserver {
   late final SpentrApi _api = widget.api ?? HttpSpentrApi();
   late final ShiftRepository _repository =
       widget.shiftRepository ?? SqliteShiftRepository();
-  late final SettingsProvider _settings = widget.settingsProvider ??
+  late final SettingsProvider _settings =
+      widget.settingsProvider ??
       (SettingsProvider(
-          widget.settingsStore ?? SharedPreferencesSettingsStore())
-        ..load());
-  late final AuthProvider _auth = widget.authProvider ??
+        widget.settingsStore ?? SharedPreferencesSettingsStore(),
+      )..load());
+  late final AuthProvider _auth =
+      widget.authProvider ??
       (AuthProvider(api: _api, tokens: widget.tokenStore ?? SecureTokenStore())
         ..restore());
   late final ShiftProvider _shifts = ShiftProvider(_repository);
@@ -88,8 +90,9 @@ class _SpentrAppState extends State<SpentrApp> with WidgetsBindingObserver {
   String? _sessionUserId;
 
   /// Initial route, chosen once from the restored session.
-  late final String _initialRoute =
-      _auth.isSignedIn ? AppRoutes.home : AppRoutes.signIn;
+  late final String _initialRoute = _auth.isSignedIn
+      ? AppRoutes.home
+      : AppRoutes.signIn;
 
   @override
   void initState() {
@@ -119,8 +122,9 @@ class _SpentrAppState extends State<SpentrApp> with WidgetsBindingObserver {
 
   static Stream<bool>? _deviceConnectivity() {
     try {
-      return Connectivity().onConnectivityChanged.map((results) =>
-          results.any((result) => result != ConnectivityResult.none));
+      return Connectivity().onConnectivityChanged.map(
+        (results) => results.any((result) => result != ConnectivityResult.none),
+      );
     } catch (_) {
       return null; // No plugin (tests): sync still runs on other triggers.
     }
@@ -165,15 +169,20 @@ class _ThemedSpentrApp extends StatefulWidget {
 class _ThemedSpentrAppState extends State<_ThemedSpentrApp> {
   final _navigator = GlobalKey<NavigatorState>();
   late final AuthProvider _auth = context.read<AuthProvider>();
-  late bool _wasSignedIn = _auth.isSignedIn;
+
+  /// Read once at start. (As a lazy `late` field it was first read at
+  /// sign-out, after the session had already ended, so signing out of a
+  /// restored session left the user on Settings.)
+  late bool _wasSignedIn;
 
   @override
   void initState() {
     super.initState();
+    _wasSignedIn = _auth.isSignedIn;
     _auth.addListener(_onAuthChanged);
-    context
-        .read<SessionProvider>()
-        .listenToNotifications(onOpenTimer: _openTimer);
+    context.read<SessionProvider>().listenToNotifications(
+      onOpenTimer: _openTimer,
+    );
   }
 
   /// Opens the timer from its notification, on top of the current screen.
@@ -196,8 +205,10 @@ class _ThemedSpentrAppState extends State<_ThemedSpentrApp> {
   void _onAuthChanged() {
     final signedIn = _auth.isSignedIn;
     if (_wasSignedIn && !signedIn) {
-      _navigator.currentState
-          ?.pushNamedAndRemoveUntil(AppRoutes.signIn, (_) => false);
+      _navigator.currentState?.pushNamedAndRemoveUntil(
+        AppRoutes.signIn,
+        (_) => false,
+      );
     }
     _wasSignedIn = signedIn;
   }
@@ -222,8 +233,9 @@ class _ThemedSpentrAppState extends State<_ThemedSpentrApp> {
       // Start with exactly one screen. By default a start route such as
       // "/home" also puts "/" (Sign in) underneath it, so Back would leave
       // Home for Sign in while the user is still signed in.
-      onGenerateInitialRoutes: (name) =>
-          [AppRoutes.onGenerateRoute(RouteSettings(name: name))!],
+      onGenerateInitialRoutes: (name) => [
+        AppRoutes.onGenerateRoute(RouteSettings(name: name))!,
+      ],
       onGenerateRoute: AppRoutes.onGenerateRoute,
     );
   }
