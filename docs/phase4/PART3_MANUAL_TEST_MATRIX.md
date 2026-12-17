@@ -1,5 +1,7 @@
 # Part 3 - manual end-to-end test matrix
 
+> **Completed in the final integration run (17 December 2026):** see [final/FINAL_TEST_EVIDENCE.md](final/FINAL_TEST_EVIDENCE.md) and [final/DESIGN_COMPARISON.md](final/DESIGN_COMPARISON.md). The template below is kept as written.
+
 Owner: Abdulrazaq Musaab Ahmad. Status: all rows below are Pending until run.
 Use the final app version supplied by the integration owner and record its commit
 or release identifier. Start with a new, disposable test account you control.

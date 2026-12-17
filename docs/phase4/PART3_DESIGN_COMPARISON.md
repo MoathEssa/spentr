@@ -1,5 +1,7 @@
 # Part 3 - Phase 2 design versus final UI
 
+> **Completed in the final integration run (17 December 2026):** see [final/FINAL_TEST_EVIDENCE.md](final/FINAL_TEST_EVIDENCE.md) and [final/DESIGN_COMPARISON.md](final/DESIGN_COMPARISON.md). The template below is kept as written.
+
 Figma source: https://www.figma.com/design/gjchVuZul3TXw3rcZkFjQG/Untitled?node-id=0-1
 
 This is a comparison worksheet, not a claim that final screenshots exist.
