@@ -1,65 +1,82 @@
 # Spentr
 
-Group project for **SWE 463 — Mobile Application Development**, **Group 02**.
+**SWE 463 — Mobile Application Development · Group 02 · Final application (Phase 4)**
 
-A Flutter app for Android and iOS with an ASP.NET Core and SQL Server back-end.
+Spentr is a time and earnings diary for freelancers and part-time programmers. Freelancers often lose
+track of the hours they work for each client and only find out at the end of the month what their time
+was worth. Spentr records a shift with one tap (or by hand), turns the hours into money at the user's own
+hourly rate, tags each shift by client or project, and lets the user search their history. Shifts are
+saved on the phone first, so the app works offline, and they sync to the user's account in the cloud, so
+nothing is lost when the phone changes.
 
-Spentr is a time and earnings diary for freelancers and part-time programmers. One tap records a shift, and the app turns the hours into money at the user's own hourly rate, tagged by client or project. Shifts are written to the phone first, so nothing depends on a connection, and they sync to the API when the phone is online.
+- **App:** Flutter (Material 3, Provider), Android.
+- **Back-end:** ASP.NET Core Web API (.NET 10) with SQL Server, hosted on Azure.
+- **API:** <https://spentr-api-e982fd.azurewebsites.net> ([health check](https://spentr-api-e982fd.azurewebsites.net/api/health))
 
 ## Team
 
-The group has three members for Phase 3.
+| Name | Student ID | Phase 4 part | GitHub |
+|---|---|---|---|
+| Moath Haimour | 202182130 | Part 1 — Accounts and cloud sync (E6), Web API, Azure hosting, final integration | `MoathEssa` |
+| Osama Ahmed Alghamdi | 202172210 | Part 2 — Timer completion (E1) | `1OSDD`, `OS7777` |
+| Abdulrazaq Musaab Ahmad | 202267720 | Part 3 — UI quality, responsiveness, optional-feature status, tests | `amussab`, `amussab1` |
 
-| Name | Student ID | Phase 3 responsibility | GitHub |
-|------|------------|------------------------|--------|
-| Abdulrazaq Musaab Ahmad | 202267720 | **1 — Data storage and shift records (E2):** Dart models, SQLite repository, `ShiftProvider`, manual entry, shift details, edit and delete, input validation | `amussab` |
-| Osama Ahmed Alghamdi | 202172210 | **2 — App foundation and earnings (E3):** Material 3 theme, Provider setup, screens and navigation, hourly rate and currency settings, earnings calculations, timer screen | `1OSDD` |
-| Moath Haimour | 202182130 | **3 — History, dashboard and integration (E4, E5):** History search, filters and sorting, dashboard connected to saved records, integration, tests and submission evidence | `MoathEssa` |
+Earlier phases: Abdulrazaq built shift records (E2), Osama the app foundation and earnings (E3), and Moath
+History, the dashboard and integration (E4, E5). The full split is in
+[docs/phase4/TASKS.md](docs/phase4/TASKS.md); evidence is under [Contributions](#contributions).
 
-## Status
-
-**Phase 4 — Final Application, in progress.** Phase 3 is tagged `phase-3`. The Phase 4 work split is in [docs/phase4/TASKS.md](docs/phase4/TASKS.md).
+## Features
 
 | # | Essential feature | Status |
 |---|---|---|
-| E1 | Shift timer with notification | **Implemented** — the open shift survives closing the app, killing it and rebooting; ongoing notification with Pause / Continue / Open timer |
-| E2 | Shift log and manual entry | **Implemented** |
-| E3 | Earnings (hourly rate and currency) | **Implemented** |
-| E4 | Dashboard and month calendar | **Implemented** |
-| E5 | History with search and filter | **Implemented** |
-| E6 | Account and cloud sync | **Implemented** — ASP.NET Core Web API with SQL Server, JWT accounts, offline-first sync of shifts and the hourly rate |
+| E1 | Shift timer with notification | **Complete** — start, pause, continue, finish, cancel; the open shift survives closing the app, killing it and rebooting; ongoing Android notification with *Pause* / *Continue* / *Open timer*; works when notification permission is denied |
+| E2 | Shift log and manual entry | **Complete** — add, view, edit and delete shifts with start/end date-time (overnight shifts allowed), client/project tags, note and reference links; validation |
+| E3 | Earnings | **Complete** — hourly rate and currency set once and changeable; every shift, day, week, month and all-time total converted to money; changing the rate updates every amount |
+| E4 | Dashboard and month calendar | **Complete** — this month, today, this week and all time in hours and money; *Start shift* / *Resume shift*; calendar with each worked day's earnings; Day details sheet; recent shifts |
+| E5 | History with search and filter | **Complete** — note search, date-range and client/project tag filters, sort by date, duration or earnings, removable filter chips, no-results state |
+| E6 | Account and cloud sync | **Complete** — register and sign in (hashed passwords, JWT), stays signed in; offline-first sync of shifts and the rate with the Web API; newer change wins; deletions sync; restores everything on a new phone |
 
-**6 of 6 essential features implemented.** Optional features O1 (Statistics) and O2 (Export, import, app lock) are reachable placeholders.
+| # | Optional feature | Status |
+|---|---|---|
+| O1 | Statistics and charts | **Not completed** — the tab says so; no sample data is shown |
+| O2 | Export / import and app lock | **Not completed** — the screens say so; no simulated export or unlock |
 
-Project layout:
+## Screenshots
 
-- `app/` — Flutter client.
-- `backend/` — ASP.NET Core Web API and its tests ([setup guide](backend/README.md)).
-- `Spentr-Preview.html` — standalone HTML interface prototype.
-- `docs/phase2/` — [Phase 2 technical design](docs/phase2/Group02_Phase2_Technical_Design.md) and starter-app screenshots.
-- `docs/phase3/screenshots/` — screenshots of the Phase 3 prototype running on an Android 15 phone.
-- `docs/phase4/` — Phase 4 task split, [E1 test evidence](docs/phase4/E1_TEST_EVIDENCE.md) and screenshots of accounts and sync (`e6_*`) and the timer (`e1_*`).
+From the release build on an Android 15 phone. More in
+[docs/phase4/final/screens](docs/phase4/final/screens), at three screen sizes in
+[docs/phase4/final/responsive](docs/phase4/final/responsive), and next to the Phase 2 design in
+[DESIGN_COMPARISON.md](docs/phase4/final/DESIGN_COMPARISON.md).
+
+| Sign in | Home | History (search + filter) | Timer |
+|---|---|---|---|
+| <img src="docs/phase4/final/screens/01_sign_in.png" width="180"> | <img src="docs/phase4/final/screens/13_home_data.png" width="180"> | <img src="docs/phase4/final/screens/17_filtered.png" width="180"> | <img src="docs/phase4/final/screens/27_timer_running.png" width="180"> |
+| **Offline, change waiting** | **Shift details** | **Validation** | **Settings and sync** |
+| <img src="docs/phase4/final/screens/21_offline_banner.png" width="180"> | <img src="docs/phase4/final/screens/10_shift_details.png" width="180"> | <img src="docs/phase4/final/screens/32_form_errors.png" width="180"> | <img src="docs/phase4/final/screens/19_settings.png" width="180"> |
 
 ## Run it
 
-The Web API is hosted on Azure at **https://spentr-api-e982fd.azurewebsites.net** (health check: [`/api/health`](https://spentr-api-e982fd.azurewebsites.net/api/health)), and the app uses it by default, so nothing else needs to be installed or configured.
+The app uses the hosted API by default, so **no configuration, API key or local server is needed**.
 
-**Option A — install the APK** (`app-release.apk`, Android 5.0+), open Spentr and create an account.
+**Option A — install the APK.** Install `Spentr-1.0.0-release.apk` from the final submission package
+(Android 7.0 or newer), open Spentr and create an account.
 
-**Option B — run from source.** Requirements: Flutter SDK with Dart 3.6 or newer (developed with Flutter 3.27.3 and 3.47.9) and an Android device or emulator.
+**Option B — run from source.** Needs Flutter **3.47.9** (Dart 3.13) or newer and an Android device or
+emulator:
 
 ```bash
 cd app
 flutter pub get
-flutter run                       # uses the hosted API
+flutter run                       # debug build against the hosted API
 flutter build apk --release       # build/app/outputs/flutter-apk/app-release.apk
 ```
 
-The Android build uses Gradle 8.14.3, Android Gradle Plugin 8.11.1 and Kotlin 2.2.20, because Flutter 3.47.9 refuses older versions. This build has been checked with Flutter 3.47.9 only, not yet with 3.27.3. An APK built with 3.47.9 needs Android 7.0 or newer.
+The hosted API runs on Azure's free tier, which sleeps when idle. The first request after a long pause
+can take up to about a minute while it and the database wake up; the app waits up to 90 seconds and
+shows *Waking up the server* meanwhile. Open the health-check link once before a demo.
 
-The hosted API runs on Azure's free tier, which sleeps when idle: the first request after a quiet period can take 20–40 seconds while it wakes up (the app waits up to 45 seconds). Open the health-check link once before a demo.
-
-**Option C — run your own API locally** (needs .NET 10 SDK and SQL Server; full guide in [backend/README.md](backend/README.md)):
+**Option C — run your own API** (needs the .NET 10 SDK and SQL Server; full guide in
+[backend/README.md](backend/README.md)). Nothing secret is committed: the JWT key is set on your machine.
 
 ```bash
 cd backend/Spentr.Api
@@ -69,162 +86,140 @@ adb reverse tcp:5080 tcp:5080
 cd ../../app && flutter run --dart-define=SPENTR_API_URL=http://127.0.0.1:5080
 ```
 
-No sample data is needed. On first launch:
+## Testing
 
-1. Tap **New to Spentr? Create an account**, enter an email and a password of at least 8 characters (twice), and tap **Create account**. The account is created on the server.
-2. Enter an hourly rate, for example `75`, choose a currency and tap **Start using Spentr**.
-3. Add shifts from **History → Add manual shift**, or tap a day on the Home calendar and choose **Add a shift for this day**.
-
-Checks before submission:
+**Automated** — results of the final run are in
+[docs/phase4/final/FINAL_TEST_EVIDENCE.md](docs/phase4/final/FINAL_TEST_EVIDENCE.md):
 
 ```bash
-cd app && flutter analyze && flutter test      # no issues; 83 tests pass
-cd backend && dotnet test                       # 13 API tests pass
+cd app && flutter analyze && flutter test      # no issues; 99 tests pass
+cd backend && dotnet test                      # 13 API tests pass
 ```
 
-Timer tests only: `cd app && flutter test test/session_feature_test.dart` (25 tests). To check the timer by hand on Android: start a shift, allow notifications, swipe the app away, tap **Pause** in the notification and reopen Spentr. Home shows **Resume shift** with the paused time.
+**Manual main flow** (about 5 minutes; no sample data needed):
 
-## Phase 3 Features
+1. *New to Spentr? Create an account* → enter an email and a password of at least 8 characters twice →
+   *Create account*. Try an invalid email or mismatched passwords first to see the validation.
+2. Enter an hourly rate (e.g. `75`) → *Start using Spentr*.
+3. *History → Add manual shift* → tags `Acme, Website`, a note → *Save shift*. It appears in History, in
+   the Home totals and on the calendar day.
+4. Home → *Start shift* → *Pause* / *Continue* → *Finish shift → Finish & save shift*.
+5. History → search a word from a note; filter button → tag + *Longest duration* → *Apply*.
+6. Settings → *Hourly rate & currency* → `100` → every amount is recalculated.
+7. Turn off Wi-Fi and data → add a shift → Home shows *Offline · 1 change waiting* → turn them on → it
+   syncs by itself.
+8. Uninstall and reinstall (or clear the app's data) → sign in → all shifts and the rate come back.
 
-**Shift records (E2).** Manual entry with start and end date and time, client / project tags, a note and reference links. Shift details, editing and confirmed deletion (a soft delete, kept for sync). The form rejects an end time before the start time and any link that is not a full `http`/`https` URL, and keeps the input when saving fails.
+The full manual table (25 rows, each with the observed result and a screenshot) is in
+[FINAL_TEST_EVIDENCE.md](docs/phase4/final/FINAL_TEST_EVIDENCE.md).
 
-**Earnings (E3).** First-run rate setup and *Settings → Hourly rate & currency*. The rate must be a positive number with at most two decimals. Money is never stored: every screen computes it from the worked duration and the current rate, so changing the rate updates every shift and total at once. Settings survive restarts.
+## Architecture
 
-**Dashboard (E4).** This month's earnings and hours; today, this week (Monday start) and all time in hours and money; *Start shift*; a month calendar where worked days are highlighted with that day's earnings (or hours before a rate is set), with previous / next month; and the five most recent shifts with *View all*. Tapping a day opens the **Day details** sheet with that day's total and shifts and *Add a shift for this day*, which opens the form on that date.
-
-**History (E5).** All saved shifts, grouped by month when sorted by date, with a summary of the listed shifts (count, hours, money).
-- **Search** — case-insensitive text search over notes.
-- **Filter sheet** — date range (inclusive, by the day the shift started) and client / project tags (a shift matches if it has any selected tag).
-- **Sort** — newest first, oldest first, longest duration, highest earnings.
-- Active filters appear as chips that can be removed one by one; the filter button shows how many are active.
-- **No results** — *No shifts match* with *Clear search & filters*.
-
-**Accounts and cloud sync (E6).** Sign in and Create account call the Web API; the password is hashed on the server and the app keeps the JWT in secure storage, so the user stays signed in. Wrong password, an email already in use, no connection and too many attempts each show a clear message. Every change is saved on the phone first and then synced: the app pushes the hourly rate and every changed shift, and pulls changes made on other devices. The newer change wins, deletions sync too, and sync runs after sign-in, after each change, when the connection returns, on pull-to-refresh and from *Sync now* in Settings. Offline, Home shows *Offline · N changes waiting*; a failed sync shows *Retry*. Signing in on a new phone, or after reinstalling, brings back all shifts and the rate. Signing out warns about changes that have not synced yet.
-
-**Timer (E1, completed in Phase 4).** *Start shift* opens the timer with live earnings; pause and continue; *Finish shift* saves the worked time (pauses excluded) as a shift, opens its Shift details and syncs it; *Cancel shift* discards it.
-- **Restart recovery** — a running or paused shift survives closing the app, killing it and rebooting. Home shows *Resume shift · 01:23:45* while a shift is open, and there is never more than one.
-- **Details** — client, project and note can be filled in while the shift runs and are copied into the saved shift.
-- **Notification (Android)** — shows the running time with *Pause* / *Continue* and *Open timer*, and works when the app is not running.
-- **Permission** — Android 13+ asks once, when the first shift starts. If it is denied, the timer shows *Notifications are off* and keeps working.
-
-**Runtime states.** A spinner while saved shifts load; empty states on Home and History; an error message with *Retry* when the database cannot be read; *Saving…* and *Shift saved on this device* feedback; validation messages on every form.
-
-### Working end-to-end flow
-
-*History → Add manual shift → enter tags and a note → Save shift* → the shift is written to SQLite → History, the Home totals, the calendar day and the Day details sheet all update at once through `ShiftProvider` → close and reopen the app and the shift and rate are still there.
-
-## State and Data
-
-**State management: Provider** (`ChangeNotifier`), as approved in Phase 2.
+**State management: Provider** (`ChangeNotifier`), as approved in Phase 2. One `MultiProvider` above
+`MaterialApp` supplies five shared stores; screen-only state (form fields, search text, calendar month,
+selected tab) uses `setState`.
 
 | Shared state | Owner | Used by |
 |---|---|---|
-| Signed-in account and token, sign-in errors | `AuthProvider` | Sign in, Settings, app start |
-| Saved shifts, loading / saving / error state, CRUD | `ShiftProvider` | Home, Day details, History, Shift details, Manual entry |
-| Hourly rate, currency, theme, last sync time | `SettingsProvider` | Rate setup, Settings, Home, History, Shift details, Manual entry, Timer |
+| Signed-in account, token, sign-in errors | `AuthProvider` | Sign in, Settings, app start |
+| Saved shifts, loading / saving / error state, CRUD | `ShiftProvider` | Home, Day details, History, Shift details, form |
+| Hourly rate, currency, theme, last sync time | `SettingsProvider` | Rate screens, Settings, Home, History, details, form, timer |
 | Sync status, changes waiting, sync errors | `SyncProvider` | Home banner, Settings, pull-to-refresh |
-| Open shift, its details, notification state | `SessionProvider` | Home, Timer |
+| Open shift, its details, notification state | `SessionProvider` | Home, Timer, notification |
 
-Screen-only state uses `setState`: History's search text, filter and sort; the calendar month on Home; form fields; the selected tab. Search, filtering and sorting are plain Dart (`core/shift_query.dart`) and the dashboard totals come from `core/dashboard_summary.dart` and `core/period_earnings.dart`, so they are unit-tested without the UI.
-
-**Data sources.**
+**Data and persistence.**
 
 | Data | Storage | Notes |
 |---|---|---|
-| Shifts on the phone | SQLite (`sqflite`), table `shifts`, through the `ShiftRepository` interface (`SqliteShiftRepository`) | Offline-first; per account; soft delete; tests use an in-memory fake |
-| Settings on the phone | `shared_preferences` through `SettingsStore` | Survives restarts |
-| Open shift on the phone | `shared_preferences` through `SessionStore`, one JSON entry per account | Written on every change; removed by *Finish* and *Cancel*; kept through sign-out |
-| Session token | `flutter_secure_storage` (Android Keystore) | Stays signed in |
-| Accounts, shifts and rate | ASP.NET Core Web API → SQL Server (EF Core) | Shared by all the user's devices |
+| Shifts on the phone | SQLite (`sqflite`) behind the `ShiftRepository` interface | Offline-first, per account, soft delete |
+| Settings and the open shift | `shared_preferences` | Survive restarts and reboots |
+| Session token | `flutter_secure_storage` (Android Keystore) | User stays signed in |
+| Accounts, shifts, rate | ASP.NET Core Web API → Azure SQL (EF Core migrations) | Shared by the user's devices |
 
-**How the timer keeps time (E1).** The app stores timestamps, not a counter: worked time = time saved at each pause + (now − start of the current stretch). The one-second ticker only redraws the screen, and Android itself draws the running time in the notification, so no background service is needed. *Pause* and *Continue* in the notification run in a separate Dart isolate: it updates the stored shift and tells the app, if it is open, to read it again. *Finish* saves the shift first and clears the open one second. Both share one id, so if the app dies in between, the leftover is recognised and removed instead of being saved twice.
+**Sync.** Every change is written to SQLite first and marked unsynced. `SyncProvider` pushes the rate and
+each unsynced shift (`PUT /api/shifts/{id}` with an id made on the phone, so a retry never duplicates),
+then pulls everything the server stored after its last cursor. The newer change wins, deletions are soft
+so they reach other devices, and sync runs after sign-in, after each change, when the connection
+returns, on pull-to-refresh and from *Sync now*.
 
-Shifts saved before accounts existed (Phase 3, user `local-demo`) are taken over by the first account that signs in on the phone.
+**Timer.** The app stores timestamps, not a counter: worked time = time saved at each pause + (now −
+start of the current stretch). So a killed app or a reboot loses nothing, and Android draws the running
+time in the notification without a background service.
 
-## Project Structure
+**Server.** Passwords are hashed with ASP.NET Core Identity's `PasswordHasher` (PBKDF2); sign-in is
+rate-limited; JWTs are signed with a key that exists only in Azure's app settings. On Azure the API
+reaches SQL with its **managed identity**, so there is no database password anywhere.
 
 ```
 app/lib/
-  main.dart                 loads saved settings, then starts the app
-  app.dart                  MultiProvider, MaterialApp, light and dark theme, routes
-  core/
-    routes.dart             named routes for every screen
-    theme/                  colours and Material 3 theme from the Figma design system
-    money.dart              currencies, rate validation, money formatting
-    period_earnings.dart    today / week / month / all-time earnings
-    dashboard_summary.dart  period hours, per-day totals for the calendar
-    shift_query.dart        History search, filters and sorting
-    date_labels.dart, shift_formatters.dart
-  data/
-    models/                 Shift, ActiveSession, AppSettings, User, SyncStatus
-    repositories/           ShiftRepository interface
-    local/                  SQLite shift repository, settings store, sync cursor, open shift
-    remote/                 SpentrApi interface, HTTP client, secure token store
-    services/               timer notification
-  state/                    AuthProvider, ShiftProvider, SettingsProvider, SyncProvider, SessionProvider
-  ui/
-    screens/                one file per screen or bottom sheet
-    widgets/                shift tile, empty state, hourly rate form, confirm dialog, placeholder view
-app/test/                   83 unit and widget tests, with in-memory storage and a fake server
-backend/Spentr.Api/         ASP.NET Core Web API: controllers, EF Core model and migrations, JWT
-backend/Spentr.Api.Tests/   13 API integration tests (in-memory SQLite)
+  main.dart, app.dart        start-up, providers, theme, routes
+  core/                      routes, theme, money, earnings and dashboard maths, History queries
+  data/models/               Shift, ActiveSession, AppSettings, User, SyncStatus
+  data/repositories/         ShiftRepository interface
+  data/local/                SQLite repository, settings, sync cursor and open-shift stores
+  data/remote/               SpentrApi interface, HTTP client, secure token store
+  data/services/             timer notification
+  state/                     AuthProvider, ShiftProvider, SettingsProvider, SyncProvider, SessionProvider
+  ui/screens/, ui/widgets/   one file per screen or sheet; shared widgets
+app/test/                    99 unit and widget tests (in-memory storage, fake server)
+backend/Spentr.Api/          controllers, EF Core model and migrations, JWT
+backend/Spentr.Api.Tests/    13 integration tests (in-memory SQLite)
 ```
 
 ## Packages
 
-| Package | Purpose | Licence |
-|---------|---------|---------|
-| `provider` | Shared state (`ShiftProvider`, `SettingsProvider`) | MIT |
-| `sqflite` | Local SQLite database for shifts | BSD-2-Clause |
-| `path` | Builds the database file path | BSD-3-Clause |
-| `shared_preferences` | Hourly rate, currency, other settings and the open shift | BSD-3-Clause |
-| `http` | Calls to the Spentr Web API | BSD-3-Clause |
-| `flutter_secure_storage` | Keeps the session token in the Android Keystore | BSD-3-Clause |
+| Package | Why it is used | Licence |
+|---|---|---|
+| `provider` | Shared state | MIT |
+| `sqflite`, `path` | Local SQLite database and its file path | BSD-2-Clause, BSD-3-Clause |
+| `shared_preferences` | Settings and the open shift | BSD-3-Clause |
+| `http` | Calls to the Web API | BSD-3-Clause |
+| `flutter_secure_storage` | Session token in the Android Keystore | BSD-3-Clause |
 | `connectivity_plus` | Syncs as soon as the connection returns | BSD-3-Clause |
-| `flutter_local_notifications` | Ongoing timer notification on Android | BSD-3-Clause |
-| `desugar_jdk_libs` (Android build) | Java library support required by `flutter_local_notifications` | GPL-2.0 with Classpath Exception |
+| `flutter_local_notifications` | Ongoing timer notification with actions | BSD-3-Clause |
+| `desugar_jdk_libs` (Android build) | Java APIs required by `flutter_local_notifications` | GPL-2.0 with Classpath Exception |
+| `cupertino_icons`, `flutter_lints` (dev) | Template icon font; analyzer rules | MIT, BSD-3-Clause |
 | API: `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.AspNetCore.Authentication.JwtBearer` | SQL Server access with migrations; JWT sign-in | MIT |
-| `cupertino_icons` | iOS-style icon font from the Flutter template | MIT |
-| `flutter_lints` (dev) | Lint rules used by `flutter analyze` | BSD-3-Clause |
 
-Resolved versions are in `app/pubspec.lock`. The minimum versions are set so the project resolves on Flutter 3.27 as well as newer SDKs.
+Exact versions are in `app/pubspec.lock` and the backend `.csproj` files.
 
-## Known Issues and Phase 4 Work
+## Known limitations
 
-- **Timer (E1):** after a reboot the notification returns when Spentr is next opened; the time itself is kept. Changing the phone's clock changes the elapsed time. An open shift keeps counting while signed out, and stays on the phone where it was started until it is finished. The notification is Android only.
-- **Timer (E1), not tested:** a physical phone, Android 12 or older, and iOS. The device checks ran on an Android 17 emulator.
-- **Optional features:** Statistics (O1), Export / Import and App lock (O2) are placeholder screens.
+- **Free hosting:** the API and database sleep when idle, so the first request after a long pause takes up
+  to about a minute (the app explains this). The free database pauses until the next month if its
+  monthly allowance is ever used up.
+- **Tablets:** layouts work at 800 dp wide without overflow but simply stretch; there is no
+  tablet-specific layout.
+- **Timer:** the notification is Android only. After a reboot it returns when Spentr is next opened
+  (the time is kept). Changing the phone's clock changes the elapsed time. Tapping *Pause* in the
+  notification was verified on an Android 17 emulator; on the test phone the notification itself was
+  verified.
 - A shift that crosses midnight is counted on the day it started, on the calendar and in the totals.
-- Search looks in notes only; client / project tags are found with the tag filter.
+- Search looks in notes only; client/project tags are found with the tag filter.
+- Optional features O1 and O2 are not completed.
 
-## UI Design and Prototype
+## Contributions
 
-### Figma
+| Member | Main work | Evidence |
+|---|---|---|
+| Moath Haimour | Phase 4 Part 1: ASP.NET Core Web API, SQL Server/EF Core, JWT accounts, offline-first sync (`SyncProvider`, `AuthProvider`, API client), Azure hosting; Phase 3 History, dashboard and integration; final fixes, evidence and report | 13 Phase 4 commits from `1633586` to `c1b3c73`; final run `a7f9891` to `fbfedb0`; [backend/README.md](backend/README.md); `docs/phase4/screenshots/e6_*` |
+| Osama Ahmed Alghamdi | Phase 4 Part 2: `SessionProvider`, open shift kept across restarts and reboots, Resume on Home, notification with actions, permission handling, 25 timer tests; Phase 3 rate and earnings | PR #2 (`a6e928c`); `92efe07`; [E1_TEST_EVIDENCE.md](docs/phase4/E1_TEST_EVIDENCE.md); `docs/phase4/screenshots/e1_*` |
+| Abdulrazaq Musaab Ahmad | Phase 4 Part 3: layouts for small screens and large text, honest optional-feature screens, CRUD and responsive widget tests; Phase 3 SQLite repository and shift records | PR #3 (`97a8887`, `2f8fb8a`, `990744b`); PR #1 (`43bfffb`, `e05aa4a`, `206a594`); `docs/phase4/PART3_*` |
 
-[View the Spentr design in Figma](https://www.figma.com/design/gjchVuZul3TXw3rcZkFjQG/Untitled?node-id=0-1)
+## Sources, licences and AI use
 
-The design covers sign-in and registration, the dashboard and calendar, shift timer controls, history, manual entry, shift details, and settings. It also includes relevant loading, empty, validation, success, and offline/error states, plus dark-theme examples.
+- **Design:** our own Phase 2 Figma design and HTML prototype ([Figma](https://www.figma.com/design/gjchVuZul3TXw3rcZkFjQG/Untitled?node-id=0-1),
+  [`Spentr-Preview.html`](Spentr-Preview.html)). Icons are Flutter's built-in Material Icons (Apache-2.0); the launcher icon is Flutter's default template icon (BSD-3-Clause).
+  No external images, fonts or datasets are used; all test data was typed in during testing.
+- **Packages:** listed above with their licences.
+- **AI assistance** (as required by the course policy):
+  - *Anthropic Claude* (Claude Code): the Phase 1 proposal draft, the Phase 2 starter project and design
+    sections; in Phase 3 Moath's History, dashboard, Sign in form and integration; in Phase 4 Moath's
+    Web API, sync, Azure deployment and the final evidence and report, and Osama's timer work and its
+    device checks (see [E1_TEST_EVIDENCE.md](docs/phase4/E1_TEST_EVIDENCE.md)).
+  - *ChatGPT*: Phase 1 design context, initial interface designs, the HTML prototype and README drafts;
+    in Phase 4 Abdulrazaq's UI audit, UI patch and test drafts (see `docs/phase4/PART3_TEST_EVIDENCE.md`).
+  - *Cursor Grok*: Phase 3 app foundation, hourly-rate persistence and earnings calculation.
 
-Statistics, export/import, and biometric lock are shown as **optional features**, consistent with the Phase 1 proposal.
-
-### HTML Prototype
-
-The standalone prototype is available at the repository root:
-
-[Download the HTML prototype](./Spentr-Preview.html)
-
-To view it, download `Spentr-Preview.html` and open it in a modern web browser. No installation, server, or internet connection is required after downloading.
-
-Click through the screens or use the sidebar to inspect individual designs and interface states. Select **Restart flow** to begin at Sign In.
-
-The prototype uses illustrative data and prepared screen transitions. Authentication, timer tracking, cloud sync, notifications, biometrics, and file export/import are simulated for design review.
-
-## AI Use
-
-As required by the course policy, we disclose the following assistance:
-
-- **Anthropic Claude** helped draft and format the Phase 1 proposal, provided small code and debugging suggestions, generated the Phase 2 Flutter starter project (placeholder screens, routes, theme and model classes), and drafted the Phase 2 technical design sections (widget plan, data model and state management plan). In Phase 3 (Claude Code) it assisted Moath's part: the History search, filter and sort logic and screens, the dashboard and Day details sheet, the Sign in form and saving a shift on timer Finish, their tests, the dependency and Android build fixes, this README, and checking the app on an Android phone.
-- **ChatGPT** helped extract the Phase 1 design context, generate initial interface designs, create the HTML prototype and Figma import script, and draft README updates.
-- **Cursor Grok** assisted the Phase 3 app foundation, hourly-rate persistence, earnings calculation, and timer earnings display.
-
-The group is responsible for reviewing and revising AI-assisted material, ensuring its use follows the course policy, and accurately recording each member's actual contribution. Each member is responsible for understanding and explaining the work they submit.
+  Each member reviewed the AI-assisted material for their own part and is responsible for understanding
+  and explaining the code they submitted.
